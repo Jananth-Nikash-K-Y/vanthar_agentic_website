@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Style guide · VanaThar Digital (internal)</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    /* Style-guide-only layout. Not used by the live pages. */
+    .sg h2 { margin-bottom: var(--space-5); }
+    .swatches { --grid-min: 10rem; --grid-gap: var(--space-4); }
+    .swatch { border-radius: var(--radius-m); overflow: hidden; box-shadow: var(--shadow-s); background: #fff; font-size: var(--text-sm); }
+    .swatch__chip { height: 72px; }
+    .swatch__meta { padding: var(--space-3); line-height: 1.4; }
+    .swatch__meta code { display: block; color: var(--soil-muted); }
+    .pass { color: var(--forest); font-weight: 600; }
+    .fail { color: var(--error); font-weight: 600; }
+    .logo-tiles { --grid-min: 15rem; }
+    .logo-tile { padding: var(--space-6); border-radius: var(--radius-l); display: grid; place-items: center; gap: var(--space-3); text-align: center; font-size: var(--text-sm); }
+    .logo-tile img { width: 200px; }
+    .type-row { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-bottom: 1px solid rgb(41 39 31 / .1); }
+    .type-row code { font-size: var(--text-sm); color: var(--soil-muted); }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <main class="sg">
+    <section class="section">
+      <div class="container stack" style="--stack: var(--space-4)">
+        <p class="eyebrow">Internal · not linked from the site</p>
+        <h1>VanaThar Digital style guide</h1>
+        <p class="lead">Tokens live in <code>css/tokens.css</code>. Contrast below is computed live in the browser against cream.</p>
+      </div>
+    </section>
+
+    <section class="section section--raised">
+      <div class="container">
+        <h2>Logo</h2>
+        <div class="grid logo-tiles">
+          <div class="logo-tile" style="background: var(--cream)">
+            <img src="assets/logo/vanathar-logo.webp" width="480" height="487" alt="Full logo on cream">
+            <span>Full logo on cream: OK</span>
+          </div>
+          <div class="logo-tile" style="background: #fff">
+            <img src="assets/logo/vanathar-logo.webp" width="480" height="487" alt="Full logo on white">
+            <span>Full logo on white: OK</span>
+          </div>
+          <div class="logo-tile" style="background: var(--forest-deep); color: var(--cream)">
+            <img src="assets/logo/vanathar-logo.webp" width="480" height="487" alt="Full logo on dark green">
+            <span>On dark: the black tagline disappears, so the full logo is <strong>not used on dark</strong></span>
+          </div>
+          <div class="logo-tile" style="background: var(--cream)">
+            <img src="assets/logo/vanathar-mark.webp" width="140" height="128" alt="Icon mark" style="width: 96px">
+            <span>Icon mark (header and favicon). Needs your approval.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Colour</h2>
+        <div class="grid swatches" id="swatches"></div>
+      </div>
+    </section>
+
+    <section class="section section--raised">
+      <div class="container">
+        <h2>Type</h2>
+        <div class="type-row"><code>h1 · Instrument Serif 400 · 36 → 72 px</code><p style="font: 400 var(--text-h1)/1.05 var(--font-display)">Grow with intention</p></div>
+        <div class="type-row"><code>h2 · Instrument Serif 400 · 28 → 48 px</code><p style="font: 400 var(--text-h2)/1.1 var(--font-display)">How growth happens</p></div>
+        <div class="type-row"><code>h3 · Instrument Serif 400 · 20 → 28 px</code><p style="font: 400 var(--text-h3)/1.2 var(--font-display)">Search engine optimization</p></div>
+        <div class="type-row"><code>lead · Inter 400 · 18 → 21 px</code><p class="lead">We learn about your business, audience and goals before suggesting anything.</p></div>
+        <div class="type-row"><code>body · Inter 400 · 16 → 18 px</code><p>SEO (search engine optimization) helps people find you when they search on Google. We explain each step in plain language.</p></div>
+        <div class="type-row"><code>small · Inter 400 · 14 px</code><p style="font-size: var(--text-sm)">Small print and captions never go below 14 px.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack" style="--stack: var(--space-5)">
+        <h2>Buttons, links and drafts</h2>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#">Start a conversation</a>
+          <a class="btn btn--secondary" href="#">Explore our services</a>
+          <button class="btn btn--primary" disabled>Disabled</button>
+        </div>
+        <p>An inline <a href="#">text link</a> and a draft value: <span data-ph="example">Email to be confirmed</span></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Live contrast check of each token against --cream (WCAG 2.x formula).
+    const css = getComputedStyle(document.documentElement);
+    const names = ['soil','soil-muted','forest','forest-deep','terracotta-text','cyan-text','error','leaf','terracotta','sun','cyan','sand','sand-light','cream'];
+    const lum = (hex) => {
+      const c = hex.trim().replace('#','').match(/../g).map((h) => parseInt(h, 16) / 255)
+        .map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const cream = css.getPropertyValue('--cream');
+    document.getElementById('swatches').innerHTML = names.map((n) => {
+      const hex = css.getPropertyValue('--' + n).trim();
+      const r = ratio(hex, cream);
+      const verdict = r >= 4.5 ? '<span class="pass">✓ text</span>' : r >= 3 ? '<span class="pass">✓ large text and UI only</span>' : '<span class="fail">✗ decoration only</span>';
+      return `<div class="swatch"><div class="swatch__chip" style="background:${hex}"></div>
+        <div class="swatch__meta"><strong>--${n}</strong><code>${hex} · ${r.toFixed(2)} : 1</code>${n === 'cream' ? '<span class="muted">background</span>' : verdict}</div></div>`;
+    }).join('');
+  </script>
+</body>
+</html>

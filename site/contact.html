@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contact · VanaThar Digital</title>
+  <meta name="description" content="Start a conversation with VanaThar Digital. Tell us about your business and what you'd like to achieve online.">
+  <meta name="theme-color" content="#12100C">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VanaThar Digital">
+  <meta property="og:title" content="Contact · VanaThar Digital">
+  <meta property="og:description" content="Tell us where your business is today, and we'll help you see the next step.">
+  <meta property="og:image" content="assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="js/main.js" defer></script>
+  <script src="js/contact.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo/vanathar-mark.webp" width="44" height="40" alt="">
+        <span class="brand__name">VanaThar <span>Digital</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+        <svg class="nav-toggle__icon nav-toggle__open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="nav-toggle__icon nav-toggle__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <span>Menu</span>
+      </button>
+      <nav class="site-nav" id="site-menu" aria-label="Main">
+        <ul role="list">
+          <li><a href="services.html">Services</a></li>
+          <li><a href="index.html#process">How we work</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a class="btn btn--primary" href="contact.html" aria-current="page">Start a conversation</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Contact</p>
+        <h1>Start a conversation</h1>
+        <p class="lead">Tell us a little about your business and what you'd like to achieve. There's no wrong place to start.</p>
+      </div>
+      <img class="page-hero__img" src="assets/video/rain.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+    </section>
+
+    <section class="section" aria-label="Contact form and details">
+      <div class="container contact-layout">
+        <form class="form" data-contact-form action="#" method="post" aria-describedby="form-note">
+          <p id="form-note" class="muted">Fields marked <span class="req" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+          <div class="field">
+            <label for="name">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <p class="error" id="name-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-hint email-error">
+            <p class="hint" id="email-hint">We'll only use this to reply to you.</p>
+            <p class="error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="business">Business name or website <span class="muted">(optional)</span></label>
+            <input id="business" name="business" type="text" autocomplete="organization">
+          </div>
+
+          <div class="field">
+            <label for="service">What would you like help with?</label>
+            <select id="service" name="service">
+              <option value="">Not sure yet</option>
+              <option value="strategy">Digital marketing strategy</option>
+              <option value="websites">Website design and development</option>
+              <option value="seo">Search engine optimization (SEO)</option>
+              <option value="content">Content and brand storytelling</option>
+              <option value="social">Social media strategy and content</option>
+              <option value="ads">Paid advertising</option>
+              <option value="analytics">Analytics and optimization</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">Your message <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="message" name="message" required aria-describedby="message-hint message-error"></textarea>
+            <p class="hint" id="message-hint">Where is your business today, and where would you like it to be?</p>
+            <p class="error" id="message-error"></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="company_website">Leave this field empty</label>
+            <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-status" role="status" aria-live="polite" tabindex="-1"></div>
+
+          <div>
+            <button class="btn btn--primary" type="submit">Send message</button>
+          </div>
+          <noscript><p class="draft-banner">This form needs JavaScript to send. Please use the contact details alongside instead.</p></noscript>
+          <p class="muted" style="font-size: var(--text-sm)"><span data-ph="Owner to confirm how enquiry data is used">We use your details only to reply to your enquiry.</span> See our <a href="privacy.html">privacy notes</a>.</p>
+        </form>
+
+        <aside class="contact-aside" aria-labelledby="other-ways">
+          <h2 id="other-ways">Other ways to reach us</h2>
+          <ul>
+            <li><strong>Email:</strong> <span data-ph="Confirmed contact email">to be confirmed</span></li>
+            <li><strong>WhatsApp:</strong> <span data-ph="Confirmed WhatsApp number">to be confirmed</span></li>
+            <li><strong>Based in:</strong> <span data-ph="City / service area">to be confirmed</span></li>
+          </ul>
+          <h2 id="next-steps" style="margin-top: var(--space-6)">What happens next</h2>
+          <ol style="padding-left: 1.2em; display: grid; gap: var(--space-2)">
+            <li>We read your message carefully.</li>
+            <li>We reply to arrange a conversation.</li>
+            <li>We suggest a sensible first step for your business.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <img class="site-footer__logo" src="assets/logo/vanathar-logo.webp" width="480" height="487" loading="lazy" decoding="async" alt="VanaThar logo: Digital Growth From Desert to Green">
+        </div>
+        <nav aria-label="Footer">
+          <h2>Explore</h2>
+          <ul role="list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2>Get in touch</h2>
+          <ul role="list"><li><a href="contact.html">Send us a message</a></li></ul>
+          <p><span data-ph="Confirmed contact email">Email to be confirmed</span></p>
+          <p><span data-ph="Confirmed WhatsApp number">WhatsApp to be confirmed</span></p>
+          <p class="muted"><span data-ph="City / service area">Location to be confirmed</span></p>
+        </div>
+      </div>
+      <div class="site-footer__base">
+        <p>© <span data-year>2026</span> VanaThar Digital</p>
+        <p><a href="privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

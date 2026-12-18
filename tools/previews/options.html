@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VanaThar: photo and font options (preview only)</title>
+<!-- Preview only: fonts and photos load from Google Fonts / Unsplash for viewing. Nothing here ships with the site. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Inter:wght@400;600&display=swap">
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #1b1a16; color: #f3efe4; }
+  h1, h2 { font-weight: 600; margin: 0 0 12px; }
+  section { padding: 28px 24px; }
+  .stage { margin-bottom: 26px; }
+  .stage h2 { font-size: 17px; color: #e7c58b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  figure { margin: 0; background: #2a2822; border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  figcaption { padding: 8px 10px; font-size: 13px; }
+  figcaption b { color: #e7c58b; margin-right: 6px; }
+  .mock { position: relative; height: 430px; border-radius: 16px; overflow: hidden; margin-bottom: 18px; background: #000 center / cover no-repeat; }
+  .mock::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,16,10,.72) 0%, rgba(20,16,10,.35) 55%, rgba(20,16,10,0) 100%); }
+  .mock .in { position: relative; padding: 48px 44px; max-width: 640px; }
+  .mock .tag { position: absolute; top: 14px; right: 16px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.55); font: 600 12px system-ui; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #f1d7a6; }
+  .h { font-size: 58px; line-height: 1.02; margin: 14px 0 16px; color: #fffaf0; }
+  .lead { font-size: 17px; color: #f3ead8; max-width: 34em; }
+  .btns { display: flex; gap: 10px; margin-top: 22px; }
+  .b1, .b2 { padding: 12px 22px; border-radius: 99px; font-weight: 600; font-size: 15px; }
+  .b1 { background: #FAF7EF; color: #1E4424; }
+  .b2 { border: 2px solid #FAF7EF; color: #FAF7EF; }
+  .A .h { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 66px; letter-spacing: -.01em; }
+  .A .h em { font-style: italic; color: #f1d7a6; }
+  .A .lead, .A .eyebrow, .A .btns { font-family: 'Manrope', sans-serif; }
+  .B .h { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 64px; }
+  .B .h em { font-style: italic; color: #f1d7a6; }
+  .B .lead, .B .eyebrow, .B .btns { font-family: 'Inter', sans-serif; }
+  .C .h { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 56px; letter-spacing: -.025em; }
+  .C .h em { font-style: normal; color: #f1d7a6; }
+  .C .lead, .C .eyebrow, .C .btns { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+<body>
+<section>
+  <h1>Recommended story: you scroll, the desert turns into forest</h1>
+  <p style="margin: 0 0 14px; color: #cfc6b2">The photos crossfade with a slow camera push-in as you scroll. The first three share the same dune framing, so the weather and the green seem to arrive in one place.</p>
+  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(170px, 1fr))">
+    <figure><img src="https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=500&q=60" alt=""><figcaption><b>Hero</b>D1 · dawn, footprints</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1605014093414-29b156556886?w=500&q=60" alt=""><figcaption><b>01 Desert</b>D2 · dry dunes</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1544900961-5d1924f3b3aa?w=500&q=60" alt=""><figcaption><b>02 Rain</b>R1 · storm over dunes</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1688345917203-310bf5e3c8e0?w=500&q=60" alt=""><figcaption><b>03 Growth</b>G1 · first green</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1530563937443-1f02f662fa5c?w=500&q=60" alt=""><figcaption><b>04 Forest</b>F5 · light in the forest</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1707111601042-c1ad07e428a0?w=500&q=60" alt=""><figcaption><b>Closing</b>F2 · forested hillside</figcaption></figure>
+  </div>
+</section>
+<section>
+  <h1>Font pairings, shown over the hero photo candidate D1</h1>
+  <div class="mock A" style="background-image:url(https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1600&q=70)">
+    <span class="tag">A · Instrument Serif + Manrope</span>
+    <div class="in"><div class="eyebrow">Digital marketing for growing businesses</div>
+      <div class="h">Turn your digital <em>desert</em> into a growing business.</div>
+      <div class="lead">VanaThar Digital helps founders and growing businesses build an online presence the right people can find.</div>
+      <div class="btns"><span class="b1">Start a conversation</span><span class="b2">Explore our services</span></div></div>
+  </div>
+  <div class="mock B" style="background-image:url(https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1600&q=70)">
+    <span class="tag">B · Cormorant Garamond + Inter</span>
+    <div class="in"><div class="eyebrow">Digital marketing for growing businesses</div>
+      <div class="h">Turn your digital <em>desert</em> into a growing business.</div>
+      <div class="lead">VanaThar Digital helps founders and growing businesses build an online presence the right people can find.</div>
+      <div class="btns"><span class="b1">Start a conversation</span><span class="b2">Explore our services</span></div></div>
+  </div>
+  <div class="mock C" style="background-image:url(https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=1600&q=70)">
+    <span class="tag">C · Bricolage Grotesque + Inter</span>
+    <div class="in"><div class="eyebrow">Digital marketing for growing businesses</div>
+      <div class="h">Turn your digital <em>desert</em> into a growing business.</div>
+      <div class="lead">VanaThar Digital helps founders and growing businesses build an online presence the right people can find.</div>
+      <div class="btns"><span class="b1">Start a conversation</span><span class="b2">Explore our services</span></div></div>
+  </div>
+</section>
+
+<section id="photos">
+  <h1>Photo shortlist (Unsplash, free licence)</h1>
+  <div class="stage"><h2>Stage 1 · Desert (hero)</h2><div class="grid">
+    <figure><img src="https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=600&q=60" alt=""><figcaption><b>D1</b>Giorgio Parravicini · footprints, low sun</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1605014093414-29b156556886?w=600&q=60" alt=""><figcaption><b>D2</b>Sharad Bhat · dunes, blue sky</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1561991123-455af4470ffd?w=600&q=60" alt=""><figcaption><b>D3</b>Victor He · desert, daytime</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1511185307590-3c29c11275ca?w=600&q=60" alt=""><figcaption><b>D4</b>Sergey Pesterev · lone tree in desert</figcaption></figure>
+  </div></div>
+  <div class="stage"><h2>Stage 2 · First rain (storm over the desert)</h2><div class="grid">
+    <figure><img src="https://images.unsplash.com/photo-1544900961-5d1924f3b3aa?w=600&q=60" alt=""><figcaption><b>R1</b>Sharad Bhat · dunes under grey cloud</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1633917881869-d0fe6f8d678e?w=600&q=60" alt=""><figcaption><b>R2</b>Michael Herren · storm rolling in</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1644646724969-7cf136411c33?w=600&q=60" alt=""><figcaption><b>R3</b>Linmiao Xu · cloud over desert</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1583263840577-b174af9ac796?w=600&q=60" alt=""><figcaption><b>R4</b>Artem Makarov · leaf with raindrops</figcaption></figure>
+  </div></div>
+  <div class="stage"><h2>Stage 3 · Growth (first green)</h2><div class="grid">
+    <figure><img src="https://images.unsplash.com/photo-1688345917203-310bf5e3c8e0?w=600&q=60" alt=""><figcaption><b>G1</b>JF Martin · lone plant in the desert</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1557234195-bd9f290f0e4d?w=600&q=60" alt=""><figcaption><b>G2</b>Roman Synkevych · sprout</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1712342109846-a8fcb1c883ba?w=600&q=60" alt=""><figcaption><b>G3</b>Fahim Mohammed Jaseem · sprout</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1709111665259-aca707d9de30?w=600&q=60" alt=""><figcaption><b>G4</b>Abhi Verma · green field, mountains</figcaption></figure>
+  </div></div>
+  <div class="stage"><h2>Stage 4 · Forest</h2><div class="grid">
+    <figure><img src="https://images.unsplash.com/photo-1660294534711-75a9474fecb0?w=600&q=60" alt=""><figcaption><b>F1</b>Abhishek Kirloskar · Western Ghats</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1707111601042-c1ad07e428a0?w=600&q=60" alt=""><figcaption><b>F2</b>Anjith Paul · forested hillside</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1660294534543-eb2bb92ed40f?w=600&q=60" alt=""><figcaption><b>F3</b>Abhishek Kirloskar · road through fog</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1717446412516-ed7afb24345f?w=600&q=60" alt=""><figcaption><b>F4</b>Bruh Dev · sun through trees</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1530563937443-1f02f662fa5c?w=600&q=60" alt=""><figcaption><b>F5</b>Dale Nibbe · sun rays in forest</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1734373810483-af9b277b4bed?w=600&q=60" alt=""><figcaption><b>F6</b>A M · elephant in green forest</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1607577069986-0afe85b8cca9?w=600&q=60" alt=""><figcaption><b>F7</b>Smaran Alva · trees under clouds</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?w=600&q=60" alt=""><figcaption><b>F8</b>Steven Kamenar · tall trees, light</figcaption></figure>
+  </div></div>
+</section>
+</body>
+</html>

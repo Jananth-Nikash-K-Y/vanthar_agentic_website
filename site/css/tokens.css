@@ -1,0 +1,115 @@
+/* ============================================================
+   VanaThar Digital: design tokens
+   Change colours, fonts and spacing here; everything else reads these.
+   Contrast ratios are WCAG 2.x against --cream (normal text needs 4.5, large text and UI 3.0).
+   ============================================================ */
+
+/* Fonts: self-hosted, latin subset, SIL Open Font License 1.1 (see /fonts/OFL-*.txt) */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-400-latin.woff2") format("woff2");
+  font-weight: 400; /* the only weight: headings stay at 400, never bold */
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-400-italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic; /* used for the accent word in headlines: <em> */
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../fonts/manrope-var-latin.woff2") format("woff2");
+  font-weight: 400 700; /* variable font: one file covers 400 to 700 */
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* --- Base surfaces --- */
+  --cream: #FAF7EF;        /* page background */
+  --sand-light: #F3E6C9;   /* alternating sections, cards */
+  --sand: #E7C58B;         /* landscape, large warm fills (only soil / forest-deep text on it) */
+
+  /* --- Text --- */
+  --soil: #29271F;         /* body text            13.97 : 1 */
+  --soil-muted: #5B5547;   /* secondary text        6.92 : 1 */
+
+  /* --- Brand greens --- */
+  --forest: #2F6B35;       /* buttons, links         5.99 : 1 */
+  --forest-deep: #1E4424;  /* hover, dark sections  10.28 : 1 */
+  --leaf: #6CB418;         /* sampled from logo. Decoration only (2.40 : 1) */
+
+  /* --- Warm accents --- */
+  --terracotta: #CC6C00;       /* sampled from logo. Graphics and large text only (3.43 : 1) */
+  --terracotta-text: #9C4A06;  /* small warm text      5.78 : 1 */
+  --sun: #FCA800;              /* sampled from logo. Sun and glow only */
+
+  /* --- Digital accent --- */
+  --cyan: #00A8F0;         /* sampled from logo. Decoration only (2.50 : 1) */
+  --cyan-text: #00668F;    /* text use              5.95 : 1 */
+
+  /* --- States --- */
+  --error: #FF8F7E;        /* 8.58 : 1 on night, always paired with an icon or text, never colour alone */
+  --success: var(--ink-green);
+  --focus: var(--on-film-accent);
+
+  /* --- Text on the home film (light text over shaded video) --- */
+  --on-film: #FFFAF0;
+  --on-film-muted: #EFE6D3;
+  --on-film-accent: #F1D7A6;  /* sand: italic accent word and eyebrows */
+
+  /* --- Night: the dark, cinematic surfaces every page sits on (ratios are against --night) --- */
+  --night: #12100C;          /* page background */
+  --night-raised: #1B1813;   /* alternating sections, panels */
+  --night-deep: #0C0A07;     /* footer, planner console, form fields */
+  --ink: #F3ECDD;            /* text                  16.15 : 1 */
+  --ink-muted: #B5AA95;      /* secondary text         8.28 : 1 */
+  --ink-green: #9BCB6A;      /* small green text      10.08 : 1 (--sand is 11.54 : 1 for warm accents) */
+  --line: rgb(243 236 221 / 0.12);         /* hairlines, decoration only */
+  --line-strong: rgb(243 236 221 / 0.42);  /* field and chip borders, 3.64 : 1 */
+
+  /* --- Type --- */
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --text-sm: 0.875rem;                                  /* captions; never smaller for real content */
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);  /* body */
+  --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);  /* lead paragraphs */
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 3rem);
+  --text-h1: clamp(2.25rem, 1.6rem + 3vw, 4.5rem);
+
+  /* --- Space (8-pt scale) --- */
+  --space-1: 0.25rem;  /*   4 */
+  --space-2: 0.5rem;   /*   8 */
+  --space-3: 0.75rem;  /*  12 */
+  --space-4: 1rem;     /*  16 */
+  --space-5: 1.5rem;   /*  24 */
+  --space-6: 2rem;     /*  32 */
+  --space-7: 3rem;     /*  48 */
+  --space-8: 4rem;     /*  64 */
+  --space-9: 6rem;     /*  96 */
+  --space-10: 8rem;    /* 128 */
+  --section-space: clamp(var(--space-8), 8vw, var(--space-10));
+
+  /* --- Shape and depth --- */
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+  --radius-pill: 999px;
+  --shadow-s: 0 1px 2px rgb(41 39 31 / 0.06), 0 2px 8px rgb(140 90 20 / 0.06);
+  --shadow-m: 0 4px 12px rgb(140 90 20 / 0.08), 0 16px 40px rgb(41 39 31 / 0.08);
+
+  /* --- Layout --- */
+  --container: 76rem;                       /* 1216 px content width */
+  --gutter: clamp(1rem, 4vw, 2rem);         /* 16 px on phones, the minimum side gutter */
+  --header-h: 4rem;
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-reveal: 700ms;
+}
