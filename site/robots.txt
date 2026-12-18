@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /styleguide.html
+Allow: /
 
-# When the domain is confirmed, replace example.com here and in sitemap.xml, then uncomment:
-# Sitemap: https://example.com/sitemap.xml
+Sitemap: https://vanathar.com/sitemap.xml
