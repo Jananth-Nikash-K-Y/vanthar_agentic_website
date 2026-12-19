@@ -80,7 +80,7 @@
   const start = async () => {
     try {
       const q = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.12M.08"', width: tall.matches ? 810 : 2560, height: 1440, bitrate: 2500000, framerate: 30 } });
-      av1 = q.supported && q.smooth && (q.powerEfficient || net?.effectiveType === '3g');
+      av1 = q.supported && q.smooth && (q.powerEfficient || net?.effectiveType === '3g' || net?.downlink < 5);
     } catch { /* older browser: H.264 */ }
     loaded = true;
     remeasure();
