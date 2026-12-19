@@ -3,3 +3,4 @@ __pycache__/
 # Large media, kept on disk only
 /vanathar-walkthrough.mp4
 /tools/video-src/
+/groq.key

@@ -1,10 +1,10 @@
 /* Home film: one real clip per chapter, pinned behind the copy.
    As you scroll, the next clip fades in and each clip slowly pushes in, like a camera move.
-   Only clips on screen play; the next one buffers ahead. Nothing loads before the page itself.
+   Only one clip plays at a time; the next one buffers ahead. Nothing loads before the page itself.
    Reduced motion or Data Saver: still frames (posters) only, no playback, no zoom.
 
-   To change a clip: replace assets/video/<name>.mp4 and its still <name>.webp,
-   or point data-src / data-poster in index.html at new files. */
+   To change a clip: see tools/make_clips.py, which writes <name>-2k.mp4, <name>-tall.mp4
+   and the still <name>-2k.webp. */
 (() => {
   const section = document.querySelector('[data-journey]');
   if (!section) return;
@@ -16,6 +16,7 @@
   const faders = chapters.map((ch) => ch.querySelector('[data-fade]'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const tall = matchMedia('(max-aspect-ratio: 5/8)'); // upright phones show only the middle, so they get the light 810x1440 crop
   const moving = () => !reduced.matches && !saveData;
   let centers = [], onScreen = true, loaded = false, queued = false;
 
@@ -39,7 +40,7 @@
   // Attach the still, and once the page has loaded (and motion is allowed) start buffering the clip.
   function wake(v) {
     if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
-    if (loaded && moving() && v.dataset.src) { v.preload = 'auto'; v.src = v.dataset.src; delete v.dataset.src; }
+    if (loaded && moving() && v.dataset.src) { v.preload = 'auto'; v.src = tall.matches ? v.dataset.srcTall : v.dataset.src; delete v.dataset.src; }
   }
 
   function render() {
@@ -52,8 +53,8 @@
     clips.forEach((v, i) => {
       if (i < p + 1) wake(v); // the current clip and, as soon as you scroll, the next one
       v.style.opacity = i === k ? 1 : i === k + 1 ? mix : 0;
-      const seen = i === k ? mix < 1 : i === k + 1 && mix > 0;
-      if (live && seen) { if (v.paused && v.currentSrc) v.play().catch(() => {}); } // refused autoplay (e.g. Low Power Mode) keeps the still
+      // Only the stronger clip plays; the other holds its frame while they blend. Two at once drops scrolling below 60 fps.
+      if (live && i === (mix < 0.5 ? k : k + 1)) { if (v.paused && v.currentSrc) v.play().catch(() => {}); } // refused autoplay (e.g. Low Power Mode) keeps the still
       else if (!v.paused) v.pause();
       v.style.transform = moving() ? `scale(${(1 + PUSH_IN * clamp01((p - i + 0.7) / 1.4)).toFixed(4)})` : '';
     });

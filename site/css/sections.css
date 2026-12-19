@@ -5,7 +5,7 @@
    ============================================================ */
 
 /* ---------- Journey: pinned film with chapters scrolling over it ---------- */
-.journey { position: relative; isolation: isolate; margin-top: calc(-1 * var(--header-h)); overflow-x: clip; color: var(--on-film); } /* starts under the glass header */
+.journey { position: relative; isolation: isolate; margin-top: calc(-1 * var(--header-h)); overflow: clip; color: var(--on-film); } /* starts under the glass header */
 .journey__stage {
   position: sticky;
   top: 0;
@@ -64,15 +64,23 @@
 }
 .chapter__card { max-width: 32rem; padding: clamp(1.5rem, 4vw, 2.5rem); }
 .chapter__card::before,
-.hero__copy::before { /* soft dark pool behind the words, travels and fades with them */
+.hero__copy::before { /* wide side fade behind the words: no visible edge, and it travels and fades with them */
+  --reach: 38vw; /* how far the fade runs past the text into the picture */
+  --side: to left;
   content: "";
   position: absolute;
-  inset: -44px;
+  inset: -60vh calc(-1 * var(--reach)) -60vh -50vw;
   z-index: -1;
-  background: rgb(16 13 9 / 0.62); /* even under every line, so small text passes 4.5 : 1 on bright frames */
-  filter: blur(38px);
+  background: linear-gradient(var(--side),
+    rgb(16 13 9 / 0.000) 0, rgb(16 13 9 / 0.032) calc(var(--reach) * 0.15),
+    rgb(16 13 9 / 0.112) calc(var(--reach) * 0.3), rgb(16 13 9 / 0.221) calc(var(--reach) * 0.45),
+    rgb(16 13 9 / 0.337) calc(var(--reach) * 0.6), rgb(16 13 9 / 0.439) calc(var(--reach) * 0.75),
+    rgb(16 13 9 / 0.505) calc(var(--reach) * 0.9), rgb(16 13 9 / 0.520) calc(var(--reach) * 1)); /* even under every line, so small text passes 4.5 : 1 */
+  -webkit-mask-image: linear-gradient(transparent, #000 50vh, #000 calc(100% - 50vh), transparent);
+  mask-image: linear-gradient(transparent, #000 50vh, #000 calc(100% - 50vh), transparent);
   pointer-events: none;
 }
+.chapter--right .chapter__card::before { --side: to right; inset-inline: calc(-1 * var(--reach)) -50vw; }
 .chapter__card h2 { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); margin-block: var(--space-2) var(--space-3); }
 .chapter__card p { color: var(--on-film-muted); }
 .chapter__card p + p { margin-top: var(--space-3); }
@@ -107,6 +115,13 @@
 @media (max-width: 53.74em) {
   .chapter:not(.chapter--hero) { align-items: flex-start; padding-top: calc(var(--space-8) + 4vh); }
   .chapter--right > .container { justify-content: flex-start; }
+  .chapter .chapter__card::before,
+  .hero__copy::before { /* text fills the width: shade top to bottom instead, and leave the lower picture clear */
+    inset: -60vh -50vw -22vh;
+    background: rgb(16 13 9 / 0.56);
+    -webkit-mask-image: linear-gradient(transparent, #000 50vh, #000 calc(100% - 22vh), transparent);
+    mask-image: linear-gradient(transparent, #000 50vh, #000 calc(100% - 22vh), transparent);
+  }
 }
 
 /* ---------- Section headings ---------- */
@@ -149,7 +164,7 @@
 .draft-note { margin-top: var(--space-6); font-size: var(--text-sm); color: var(--ink-muted); }
 
 /* ---------- Growth planner (js/planner.js) ---------- */
-html:not(.js) #planner { display: none; } /* it needs JavaScript; without it the section stays out of the way */
+html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; without it the section stays out of the way */
 .planner { display: grid; gap: var(--space-6); }
 @media (min-width: 56em) { .planner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; } }
 .planner__form { display: grid; gap: var(--space-6); justify-items: start; }
@@ -214,8 +229,51 @@ html:not(.js) #planner { display: none; } /* it needs JavaScript; without it the
 .planner__steps li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; border-top: 1px solid var(--line); counter-increment: plan; }
 .planner__steps li::before { content: "0" counter(plan); font-size: var(--text-sm); font-weight: 600; color: var(--sand); }
 .planner__steps .service-link { border-top: 0; }
-[data-plan] .btn { margin-top: var(--space-5); }
+:is([data-plan], [data-result]) .btn { margin-top: var(--space-5); }
 .planner__note { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink-muted); }
+
+.planner__console { scroll-margin-top: calc(var(--header-h) + var(--space-3)); }
+.planner__status:is(:lang(ta), :lang(hi)) { font-family: var(--font-body); font-size: 0.95rem; }
+.planner__console:not([data-state]) .planner__status { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+@media (max-width: 55.99em) { .planner__console { min-height: 0; } } /* no big empty box on phones */
+
+/* Helper (js/planner.js): big tiles, own words, microphone */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); width: 100%; }
+.planner__form fieldset { width: 100%; }
+.tile span { flex-direction: column; justify-content: center; gap: var(--space-2); width: 100%; height: 100%; min-height: 6rem; padding: var(--space-3); border-radius: var(--radius-m); text-align: center; line-height: 1.3; }
+.tile b { font-weight: 600; }
+.tile svg { color: var(--sand); }
+.tile input:checked + span svg { color: inherit; }
+.own-words { width: 100%; }
+.own-words[hidden], .mic[hidden] { display: none; }
+.own-words__row { display: flex; gap: var(--space-2); align-items: stretch; }
+.field .own-words__row textarea, .own-words textarea { min-height: 5rem; flex: 1; min-width: 0; }
+.mic { display: grid; place-content: center; justify-items: center; gap: var(--space-1); min-width: 5rem; padding: var(--space-2); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-m); color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+.mic[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--forest-deep); }
+.mic[disabled] { opacity: 0.55; }
+.planner__form > .error { color: var(--error); font-weight: 600; }
+.planner__form > .error:empty, [data-log]:empty, .own-words .hint:empty { display: none; }
+[data-plan] .btn-row { margin-top: var(--space-2); }
+.service-grid { display: grid; column-gap: var(--space-7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.health__all { margin-top: var(--space-5); }
+.health__all summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+.health__all .planner__log { margin-top: var(--space-3); }
+
+/* Website health check (js/health.js): shares the planner's layout and console */
+.health__form .field { width: 100%; }
+.health__list { display: grid; gap: var(--space-1); margin-top: var(--space-2); padding: 0; list-style: none; font-family: var(--font-body); color: var(--ink-muted); }
+.planner__log .health__row { padding-left: 1.6em; overflow-wrap: anywhere; }
+.planner__log .health__row::before { content: "✓"; color: var(--ink-green); }
+.planner__log .health__row[data-ok="false"] { color: var(--ink); }
+.planner__log .health__row[data-ok="false"]::before { content: "!"; left: 0.2em; font-weight: 700; color: var(--sun); }
+.planner__log .health__row[data-ok="null"]::before { content: "?"; left: 0.1em; color: var(--ink-muted); }
+.planner__log .health__row::after { content: none !important; } /* no typing caret on findings */
+.planner__log .health__row .visually-hidden { display: inline; }
+.planner__log > li::after { content: none !important; }
+.planner__log > li:has(.health__list):not([data-done])::before { content: "›"; }
+.health__title { font-size: var(--text-lg); }
+.health__title + .planner__steps { margin-top: var(--space-4); }
+
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes pulse { 50% { opacity: 0.3; } }
 

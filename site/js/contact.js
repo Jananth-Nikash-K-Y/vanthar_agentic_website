@@ -11,6 +11,7 @@ const FORM_ENDPOINT = '';
 (() => {
   const form = document.querySelector('[data-contact-form]');
   if (!form) return;
+  const t = window.t || ((s) => s); // js/i18n.js
   const status = form.querySelector('.form-status');
   const button = form.querySelector('button[type="submit"]');
   const buttonText = button.textContent;
@@ -28,16 +29,23 @@ const FORM_ENDPOINT = '';
     if (option) option.selected = true;
   }
 
+  // The helper on the home page leaves a ready message here.
+  try {
+    const ready = sessionStorage.getItem('message');
+    if (ready && !form.elements.message.value) form.elements.message.value = ready;
+    sessionStorage.removeItem('message');
+  } catch { /* storage blocked: start empty */ }
+
   const check = (field) => {
     const error = document.getElementById(`${field.id}-error`);
     const ok = field.checkValidity();
     field.setAttribute('aria-invalid', String(!ok));
-    if (error) error.textContent = ok ? '' : messages[field.name] || field.validationMessage;
+    if (error) error.textContent = ok ? '' : t(messages[field.name] || field.validationMessage);
     return ok;
   };
   const setStatus = (state, text) => {
     status.dataset.state = state;
-    status.textContent = text;
+    status.textContent = t(text);
     if (text) status.focus();
   };
 
@@ -48,20 +56,20 @@ const FORM_ENDPOINT = '';
     e.preventDefault();
     const invalid = [...form.querySelectorAll('[required]')].filter((f) => !check(f));
     if (invalid.length) {
-      setStatus('error', invalid.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${invalid.length} highlighted fields.`);
+      setStatus('error', 'Please fill the marked boxes.');
       invalid[0].focus();
       return;
     }
     if (form.elements.company_website.value) return; // honeypot filled: almost certainly a bot
 
     if (!FORM_ENDPOINT) {
-      setStatus('setup', 'This form isn\'t connected yet, so your message has not been sent. (Draft: the site owner needs to add a form service in js/contact.js.)');
+      setStatus('setup', 'This form isn\'t connected yet, so your message has not been sent.');
       return;
     }
 
     button.disabled = true;
     button.classList.add('is-loading');
-    button.textContent = 'Sending…';
+    button.textContent = t('Sending…');
     try {
       const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
@@ -72,7 +80,7 @@ const FORM_ENDPOINT = '';
     } finally {
       button.disabled = false;
       button.classList.remove('is-loading');
-      button.textContent = buttonText;
+      button.textContent = t(buttonText);
     }
   });
 })();

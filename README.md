@@ -10,6 +10,8 @@ python3 -m http.server 8411 --directory site
 
 Then open http://localhost:8411. Opening `site/index.html` directly also works.
 
+The website health check needs PHP 8.1 or newer with curl and dom. To try it, run `php -S localhost:8412 -t site` instead. Its tests: `php tools/test_check.php`.
+
 ## Files
 
 | Path | What it is |
@@ -18,18 +20,22 @@ Then open http://localhost:8411. Opening `site/index.html` directly also works.
 | `site/css/tokens.css` | Colours, fonts, spacing |
 | `site/css/base.css`, `sections.css` | Shared components, page sections |
 | `site/js/story.js` | Home film (scroll, crossfade, playback) |
-| `site/js/planner.js` | Growth planner rules |
+| `site/js/planner.js`, `site/api/ask.php` | The "3 steps" helper: built-in steps, and the Groq part (own words, voice) |
+| `site/js/i18n.js`, `site/lang/*.json` | Language switch, Tamil and Hindi texts |
+| `site/js/health.js`, `site/api/check.php` | Website health check: the form and results, and the server part that opens the site. Limits are at the top of `check.php`. |
 | `site/js/contact.js` | Contact form. **Set `FORM_ENDPOINT` here to switch on sending.** |
 | `site/js/main.js` | Mobile menu, reveal, footer year |
-| `site/assets/video/` | Film clips and their stills |
+| `site/assets/video/` | Film clips (`-2k` for wide screens, `-tall` for upright phones) and their stills |
 | `tools/` | Source clips, logo original and the scripts that made the assets. Not needed on the server. |
 
 ## Change things
 
 - **Text:** edit the HTML. The header and footer repeat on each page.
 - **Colours:** edit `tokens.css`. Check contrast (4.5 : 1 for text) after a change.
-- **Film:** put a new source in `tools/video-src/`, edit `CLIPS` in `tools/make_clips.py`, then run `python3 -I tools/make_clips.py` (needs ffmpeg and Pillow). `PUSH_IN` in `story.js` sets the slow zoom.
-- **Planner:** edit `FIRST`, `GOAL` and `SAY` in `planner.js`.
+- **Film:** put a new source in `tools/video-src/hd/`, edit `CLIPS` in `tools/make_clips.py`, then run `python3 -I tools/make_clips.py` (needs ffmpeg and Pillow). `PUSH_IN` in `story.js` sets the slow zoom.
+- **Helper:** edit `STEPS` in `planner.js`. The WhatsApp number is in the HTML: `grep -rn 'wa.me' site/`.
+- **Languages:** if you change an English text, change the same text in both `site/lang/` files, or it shows in English.
+- **Groq key:** save it as `groq.key` next to the `site` folder (on the server: next to `public_html`, never inside). Without it, the helper uses its built-in steps.
 
 ## Before launch
 

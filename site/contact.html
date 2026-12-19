@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/sections.css">
   <script>document.documentElement.classList.add('js')</script>
+  <script src="js/i18n.js"></script>
   <script src="js/main.js" defer></script>
   <script src="js/contact.js" defer></script>
 </head>
@@ -43,7 +44,7 @@
           <li><a href="services.html">Services</a></li>
           <li><a href="index.html#process">How we work</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a class="btn btn--primary" href="contact.html" aria-current="page">Start a conversation</a></li>
+          <li><a class="btn btn--primary" href="contact.html" aria-current="page">Talk to us</a></li>
         </ul>
       </nav>
     </div>
@@ -52,11 +53,10 @@
   <main id="main">
     <section class="page-hero">
       <div class="container">
-        <p class="eyebrow">Contact</p>
-        <h1>Start a conversation</h1>
-        <p class="lead">Tell us a little about your business and what you'd like to achieve. There's no wrong place to start.</p>
+        <h1>Talk to us</h1>
+        <p class="lead">Tell us what you need.</p>
       </div>
-      <img class="page-hero__img" src="assets/video/rain.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+      <img class="page-hero__img" src="assets/video/rain-2k.webp" width="2560" height="1440" alt="" fetchpriority="high" decoding="async">
     </section>
 
     <section class="section" aria-label="Contact form and details">
@@ -78,28 +78,28 @@
           </div>
 
           <div class="field">
-            <label for="business">Business name or website <span class="muted">(optional)</span></label>
+            <label for="business">Your business <span class="muted">(optional)</span></label>
             <input id="business" name="business" type="text" autocomplete="organization">
           </div>
 
           <div class="field">
-            <label for="service">What would you like help with?</label>
+            <label for="service">What do you need help with?</label>
             <select id="service" name="service">
               <option value="">Not sure yet</option>
-              <option value="strategy">Digital marketing strategy</option>
-              <option value="websites">Website design and development</option>
-              <option value="seo">Search engine optimization (SEO)</option>
-              <option value="content">Content and brand storytelling</option>
-              <option value="social">Social media strategy and content</option>
-              <option value="ads">Paid advertising</option>
-              <option value="analytics">Analytics and optimization</option>
+              <option value="strategy">A simple plan</option>
+              <option value="websites">Website</option>
+              <option value="seo">Google search and Maps</option>
+              <option value="content">Words and photos</option>
+              <option value="social">WhatsApp and social media</option>
+              <option value="ads">Online ads</option>
+              <option value="analytics">Monthly check</option>
             </select>
           </div>
 
           <div class="field">
             <label for="message">Your message <span class="req" aria-hidden="true">*</span></label>
             <textarea id="message" name="message" required aria-describedby="message-hint message-error"></textarea>
-            <p class="hint" id="message-hint">Where is your business today, and where would you like it to be?</p>
+            <p class="hint" id="message-hint">A few words are enough.</p>
             <p class="error" id="message-error"></p>
           </div>
 
@@ -118,17 +118,17 @@
         </form>
 
         <aside class="contact-aside" aria-labelledby="other-ways">
-          <h2 id="other-ways">Other ways to reach us</h2>
+          <h2 id="other-ways">Other ways</h2>
           <ul>
             <li><strong>Email:</strong> <span data-ph="Confirmed contact email">to be confirmed</span></li>
-            <li><strong>WhatsApp:</strong> <span data-ph="Confirmed WhatsApp number">to be confirmed</span></li>
+            <li><strong>WhatsApp:</strong> <a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>+91 96298 66755</a></li>
             <li><strong>Based in:</strong> <span data-ph="City / service area">to be confirmed</span></li>
           </ul>
           <h2 id="next-steps" style="margin-top: var(--space-6)">What happens next</h2>
           <ol style="padding-left: 1.2em; display: grid; gap: var(--space-2)">
-            <li>We read your message carefully.</li>
-            <li>We reply to arrange a conversation.</li>
-            <li>We suggest a sensible first step for your business.</li>
+            <li>We read your message.</li>
+            <li>We reply to you.</li>
+            <li>We suggest a first step.</li>
           </ol>
         </aside>
       </div>
@@ -154,7 +154,7 @@
           <h2>Get in touch</h2>
           <ul role="list"><li><a href="contact.html">Send us a message</a></li></ul>
           <p><span data-ph="Confirmed contact email">Email to be confirmed</span></p>
-          <p><span data-ph="Confirmed WhatsApp number">WhatsApp to be confirmed</span></p>
+          <p><a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>WhatsApp: +91 96298 66755</a></p>
           <p class="muted"><span data-ph="City / service area">Location to be confirmed</span></p>
         </div>
       </div>

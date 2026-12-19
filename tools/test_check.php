@@ -1,0 +1,64 @@
+<?php
+/* Checks the health check's safety rules and page reading, without any network use.
+   Run: php tools/test_check.php */
+const CHECK_TEST = true;
+require __DIR__ . '/../site/api/check.php';
+
+$n = 0;
+function ok(bool $pass, string $what): void { global $n; $n++; if (!$pass) { fwrite(STDERR, "FAIL: $what\n"); exit(1); } }
+function refused(string $url): bool { try { split_url($url); return false; } catch (Stop) { return true; } }
+
+foreach (['127.0.0.1', '10.0.0.5', '172.16.3.4', '192.168.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1', '198.18.0.1', '224.0.0.1', '255.255.255.255', '::1', '::ffff:127.0.0.1', 'x'] as $ip) ok(!is_public_ip($ip), "private $ip");
+foreach (['8.8.8.8', '1.1.1.1', '100.63.255.255', '100.128.0.1'] as $ip) ok(is_public_ip($ip), "public $ip");
+
+foreach (['http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://[::1]/', 'http://localhost/', 'https://example.com:22/', 'https://example.com:3306/', 'ftp://example.com/', 'file:///etc/passwd', 'gopher://example.com/', 'https://user:pw@example.com/', 'https://exa mple.com/', 'https://example.com@127.0.0.1/', 'https://', "https://example.com\r\nX: y/"] as $u) ok(refused($u), "address $u");
+ok(split_url('https://Example.com./a?b=1') === ['https', 'example.com', 443, '/a?b=1'], 'normal address');
+ok(!str_contains(split_url("https://example.com/a%0d%0ab")[3], "\n"), 'no line breaks in path');
+
+$from = ['scheme' => 'https', 'host' => 'example.com'];
+ok(absolute('/x', $from) === 'https://example.com/x', 'redirect path');
+ok(absolute('//b.com/x', $from) === 'https://b.com/x', 'redirect host');
+
+ok(robots_blocks_all("User-agent: *\nDisallow: /"), 'robots all');
+ok(!robots_blocks_all("User-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin"), 'robots other bot');
+ok(!robots_blocks_all("User-agent: *\nDisallow:"), 'robots empty');
+
+$page = fn(string $html, array $h = []) => ['body' => $html, 'headers' => $h, 'wait' => 0.2, 'scheme' => 'https', 'host' => 'example.com', 'badCert' => false];
+$find = function (array $checks, string $part): array { foreach ($checks as $c) if (str_contains(strtolower($c['text']), $part)) return $c; return ['ok' => 'missing']; };
+$text = str_repeat('Plain words about the business. ', 20);
+
+$good = analyse($page("<html><head><title>Sivan Bakery, fresh bread in Madurai</title><meta name='Description' content='Fresh bread, cakes and snacks baked every morning in Madurai. Order by phone or WhatsApp.'><meta name=viewport content='width=device-width, initial-scale=1'><meta property='og:image' content='a.png'></head><body><h1>Bread</h1><img src=a alt=''><a href='tel:1'>Call</a>$text</body></html>"), ['headers' => ['location' => 'https://example.com/']], ['status' => 200, 'body' => "User-agent: *\nDisallow:\nSitemap: https://example.com/s.xml"], null);
+foreach ($good as $c) ok($c['ok'] === true, 'good page: ' . $c['text']);
+
+$bad = analyse($page("<html><head><meta name=robots content=noindex></head><body><h1>a</h1><h1>b</h1><img src=a>$text</body></html>"), ['headers' => []], null, null);
+foreach (['not to list', 'title is missing', 'description is missing', '2 main headings', '1 of 1 images', 'not set up for phone', 'no one-tap', 'no sitemap', 'stay insecure'] as $part) ok($find($bad, $part)['ok'] === false, "bad page: $part");
+
+$robotsTag = fn(string $v): array => analyse($page("<html><body>$text</body></html>", ['x-robots-tag' => $v]), null, null, null);
+ok($find($robotsTag('index, max-image-preview:none'), 'google is')['ok'] === true, 'preview setting is not noindex');
+ok($find($robotsTag('googlebot: noindex'), 'google is')['ok'] === false, 'noindex for Googlebot');
+ok($find($robotsTag('none'), 'google is')['ok'] === false, 'none means hidden');
+$scale = analyse($page("<html><head><meta name=viewport content='initial-scale=1,user-scalable=yes'></head><body>$text</body></html>"), null, null, null);
+ok($find($scale, 'set up for phone')['text'] === 'Set up for phone screens', 'initial-scale=1 is enough for phones');
+
+$js = analyse($page('<html><head><title>App shell for a business</title></head><body><div id=root></div><script src=a.js></script></body></html>'), null, null, null);
+ok($find($js, 'main heading')['ok'] === null, 'JavaScript page is not judged on headings');
+ok($find($js, 'one-tap contact link: could')['ok'] === null, 'JavaScript page is not judged on contact links');
+
+echo "$n checks passed\n";
+
+/* The helper (ask.php): what the AI says is only used when it is clean. */
+const ASK_TEST = true;
+require __DIR__ . '/../site/api/ask.php';
+function plan_ok(array $over, string $lang = 'en'): bool {
+    $s = ['title' => 'Add your place on Google Maps', 'why' => 'People nearby can find you.', 'service' => 'seo'];
+    return clean_steps(['steps' => [$over + $s, $s, $s]], $lang) !== null;
+}
+ok(plan_ok([]), 'clean plan');
+ok(!plan_ok(['why' => 'Get 50% more patients.']), 'percentages refused');
+ok(!plan_ok(['why' => 'We guarantee it.']), 'guarantees refused');
+ok(!plan_ok(['why' => 'Only Rs. 500.']), 'prices refused');
+ok(!plan_ok(['why' => 'See https://x.com']), 'links refused');
+ok(!plan_ok(['service' => 'loans']), 'unknown service refused');
+ok(!plan_ok([], 'ta') && !plan_ok([], 'hi'), 'wrong language refused');
+ok(clean_steps(['steps' => []], 'en') === null && clean_steps(null, 'en') === null, 'empty answer refused');
+echo "$n checks passed with the helper\n";

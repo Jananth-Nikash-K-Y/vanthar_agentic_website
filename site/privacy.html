@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/sections.css">
   <script>document.documentElement.classList.add('js')</script>
+  <script src="js/i18n.js"></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -37,20 +38,20 @@
           <li><a href="services.html">Services</a></li>
           <li><a href="index.html#process">How we work</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a class="btn btn--primary" href="contact.html">Start a conversation</a></li>
+          <li><a class="btn btn--primary" href="contact.html">Talk to us</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" lang="en" data-english-only>
     <section class="page-hero">
       <div class="container">
         <p class="eyebrow">Privacy</p>
         <h1>Privacy notes</h1>
         <p class="lead">How we handle the information you send us through this website.</p>
       </div>
-      <img class="page-hero__img" src="assets/video/desert.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+      <img class="page-hero__img" src="assets/video/desert-2k.webp" width="2560" height="1440" alt="" fetchpriority="high" decoding="async">
     </section>
 
     <section class="section">
@@ -62,6 +63,9 @@
 
         <h2>What this website collects</h2>
         <p>When you use the contact form, we receive the details you enter: your name, your email address, your business name or website if you add it, the service you're interested in, and your message.</p>
+        <p>When you use the website health check, our server opens the address you enter and reads that page once. We don't store the address or the results.</p>
+        <p>When you type or speak to the helper on the home page, our server sends your words or recording to Groq, an AI service based in the United States, to turn speech into text and write your steps. We don't keep the words or the recording. Please don't share patient, student or other private details. If you only tap the buttons, nothing is sent to Groq.</p>
+        <p>To stop misuse, we keep a scrambled version of your network (IP) address and the time you used these tools. Entries older than a day are cleared the next time the tool is used. Your language choice is saved on your own device.</p>
 
         <h2>How we use it</h2>
         <p><span data-ph="Owner to confirm">We use these details only to reply to your enquiry and to talk with you about working together.</span></p>
@@ -103,7 +107,7 @@
           <h2>Get in touch</h2>
           <ul role="list"><li><a href="contact.html">Send us a message</a></li></ul>
           <p><span data-ph="Confirmed contact email">Email to be confirmed</span></p>
-          <p><span data-ph="Confirmed WhatsApp number">WhatsApp to be confirmed</span></p>
+          <p><a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>WhatsApp: +91 96298 66755</a></p>
           <p class="muted"><span data-ph="City / service area">Location to be confirmed</span></p>
         </div>
       </div>

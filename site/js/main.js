@@ -31,5 +31,10 @@
     items.forEach((el) => io.observe(el));
   }
 
+  /* WhatsApp links open the chat with a greeting already typed. The number itself is in the HTML. */
+  document.querySelectorAll('[data-wa]').forEach((link) => link.addEventListener('click', () => {
+    link.href = `${link.href.split('?')[0]}?text=${encodeURIComponent(window.t('Hello VanaThar Digital, I need help.'))}`;
+  }));
+
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 })();
