@@ -53,7 +53,7 @@
     const live = onScreen && !document.hidden && moving();
 
     clips.forEach((v, i) => {
-      if (i < p + 1 || i < k + ahead) wake(v); // the current clip, then the next one
+      if (i >= k && (i < p + 1 || i < k + ahead)) wake(v); // the current clip, then the next one; clips jumped past never load
       v.style.opacity = i === k ? 1 : i === k + 1 ? mix : 0;
       // Only the stronger clip plays; the other holds its frame while they blend. Two at once drops scrolling below 60 fps.
       if (live && i === (mix < 0.5 ? k : k + 1)) { if (v.paused && v.currentSrc) v.play().catch(() => {}); } // refused autoplay (e.g. Low Power Mode) keeps the still
