@@ -443,11 +443,10 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .field .error:empty { display: none; }
 .field .error::before { content: "!"; display: inline-grid; place-items: center; flex: none; width: 1.25em; height: 1.25em; border-radius: 50%; background: var(--error); color: var(--night); font-size: 0.75rem; }
 .req { color: var(--sand); }
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; } /* spam honeypot */
 .form-status { padding: var(--space-4); border-radius: var(--radius-m); border: 2px solid; font-weight: 500; }
 .form-status:empty { display: none; }
 .form-status[data-state="success"] { border-color: var(--leaf); background: rgb(108 180 24 / 0.08); }
-.form-status[data-state="error"], .form-status[data-state="setup"] { border-color: var(--sun); background: rgb(252 168 0 / 0.08); }
+.form-status[data-state="error"] { border-color: var(--sun); background: rgb(252 168 0 / 0.08); }
 .btn.is-loading { opacity: 0.75; cursor: progress; }
 .contact-aside { padding: var(--space-6); background: var(--night-raised); border: 1px solid var(--line); border-radius: var(--radius-l); }
 .contact-aside h2 { font-size: 1.5rem; margin-bottom: var(--space-3); }

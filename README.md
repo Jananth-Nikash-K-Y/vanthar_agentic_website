@@ -23,7 +23,7 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/js/planner.js`, `site/api/ask.php` | The "3 steps" helper: built-in steps, and the Groq part (own words, voice) |
 | `site/js/i18n.js`, `site/lang/*.json` | Language switch, Tamil and Hindi texts |
 | `site/js/health.js`, `site/api/check.php` | Website health check: the form and results, and the server part that opens the site. Limits are at the top of `check.php`. |
-| `site/js/contact.js` | Contact form. **Set `FORM_ENDPOINT` here to switch on sending.** |
+| `site/js/contact.js` | Contact form. Opens WhatsApp with the message typed in; nothing is stored |
 | `site/js/main.js` | Mobile menu, reveal, footer year |
 | `site/assets/video/` | Film clips (`-2k` for wide screens, `-tall` for upright phones) and their stills |
 | `tools/` | Source clips, logo original and the scripts that made the assets. Not needed on the server. |
@@ -40,7 +40,6 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 ## Before launch
 
 - Replace every placeholder: `grep -rn 'data-ph' site/`
-- Set `FORM_ENDPOINT`, then update the privacy page to match the form service.
 - Replace `example.com` in `site/sitemap.xml` and `site/robots.txt`, and make each `og:image` a full URL.
 - Use a host that supports byte-range requests (nearly all do). iPhones need it to play video.
 

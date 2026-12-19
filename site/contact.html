@@ -66,20 +66,13 @@
 
           <div class="field">
             <label for="name">Your name <span class="req" aria-hidden="true">*</span></label>
-            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
             <p class="error" id="name-error"></p>
           </div>
 
           <div class="field">
-            <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
-            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-hint email-error">
-            <p class="hint" id="email-hint">We'll only use this to reply to you.</p>
-            <p class="error" id="email-error"></p>
-          </div>
-
-          <div class="field">
             <label for="business">Your business <span class="muted">(optional)</span></label>
-            <input id="business" name="business" type="text" autocomplete="organization">
+            <input id="business" name="business" type="text" autocomplete="organization" maxlength="100">
           </div>
 
           <div class="field">
@@ -98,29 +91,23 @@
 
           <div class="field">
             <label for="message">Your message <span class="req" aria-hidden="true">*</span></label>
-            <textarea id="message" name="message" required aria-describedby="message-hint message-error"></textarea>
+            <textarea id="message" name="message" maxlength="1000" required aria-describedby="message-hint message-error"></textarea>
             <p class="hint" id="message-hint">A few words are enough.</p>
             <p class="error" id="message-error"></p>
-          </div>
-
-          <div class="hp" aria-hidden="true">
-            <label for="company_website">Leave this field empty</label>
-            <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="form-status" role="status" aria-live="polite" tabindex="-1"></div>
 
           <div>
-            <button class="btn btn--primary" type="submit">Send message</button>
+            <button class="btn btn--primary" type="submit">Send on WhatsApp</button>
           </div>
-          <noscript><p class="draft-banner">This form needs JavaScript to send. Please use the contact details alongside instead.</p></noscript>
+          <noscript><p class="draft-banner">This form needs JavaScript. Please use the WhatsApp link alongside instead.</p></noscript>
           <p class="muted" style="font-size: var(--text-sm)"><span data-ph="Owner to confirm how enquiry data is used">We use your details only to reply to your enquiry.</span> See our <a href="privacy.html">privacy notes</a>.</p>
         </form>
 
         <aside class="contact-aside" aria-labelledby="other-ways">
           <h2 id="other-ways">Other ways</h2>
           <ul>
-            <li><strong>Email:</strong> <span data-ph="Confirmed contact email">to be confirmed</span></li>
             <li><strong>WhatsApp:</strong> <a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>+91 96298 66755</a></li>
             <li><strong>Based in:</strong> <span data-ph="City / service area">to be confirmed</span></li>
           </ul>
@@ -153,7 +140,6 @@
         <div>
           <h2>Get in touch</h2>
           <ul role="list"><li><a href="contact.html">Send us a message</a></li></ul>
-          <p><span data-ph="Confirmed contact email">Email to be confirmed</span></p>
           <p><a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>WhatsApp: +91 96298 66755</a></p>
           <p class="muted"><span data-ph="City / service area">Location to be confirmed</span></p>
         </div>
