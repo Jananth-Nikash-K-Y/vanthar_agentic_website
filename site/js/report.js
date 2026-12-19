@@ -132,7 +132,7 @@
   let wide = holder.clientWidth;
   addEventListener('resize', () => { if (holder.clientWidth !== wide) { wide = holder.clientWidth; chart(); } });
   // coming back with the browser's Back button after logging out must not show the report
-  addEventListener('pageshow', (e) => { if (e.persisted && !sessionStorage.getItem('demo-login')) location.replace('login.html'); });
-  $('[data-logout]').addEventListener('click', () => { sessionStorage.removeItem('demo-login'); location.replace('login.html#logged-out'); });
+  addEventListener('pageshow', (e) => { if (e.persisted && !sessionStorage.getItem('demo-login')) location.replace('login'); });
+  $('[data-logout]').addEventListener('click', () => { sessionStorage.removeItem('demo-login'); location.replace('login#logged-out'); });
   fill();
 })();

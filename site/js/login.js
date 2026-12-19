@@ -14,6 +14,6 @@
     for (const f of [user, pass]) f.setAttribute('aria-invalid', String(!ok));
     if (!ok) { pass.value = ''; return (user.value.trim() ? pass : user).focus(); }
     try { sessionStorage.setItem('demo-login', '1'); } catch { error.textContent = 'Please allow site storage to open the demo.'; return; }
-    location.href = 'report.html';
+    location.href = 'report';
   });
 })();

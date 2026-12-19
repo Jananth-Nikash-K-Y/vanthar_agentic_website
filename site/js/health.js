@@ -54,7 +54,7 @@
       for (const c of top) {
         const li = el('li');
         const a = el('a', '', 'service-link');
-        a.href = `services.html#${c.service}`;
+        a.href = `services#${c.service}`;
         a.append(el('strong', t(c.text)), el('span', t(c.why)));
         li.append(a);
         steps.append(li);
@@ -64,7 +64,7 @@
       parts.push(el('h3', t('Nothing urgent to fix'), 'health__title'));
     }
     const cta = el('a', t(top.length ? 'Want us to fix this?' : 'Talk to us'), 'btn btn--primary');
-    cta.href = `contact.html?service=${top.length ? top[0].service : 'strategy'}`;
+    cta.href = `contact?service=${top.length ? top[0].service : 'strategy'}`;
     const more = el('details', '', 'health__all');
     more.append(el('summary', t(`See all ${checks.length} checks`)), all, el('p', t('A quick look at one page. Not a full check.'), 'planner__note'));
     parts.push(cta, more);

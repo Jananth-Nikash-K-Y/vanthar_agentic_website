@@ -5,12 +5,12 @@ Plain HTML, CSS and JavaScript. No build step, no CDN, no trackers.
 ## Run it
 
 ```bash
-python3 -m http.server 8411 --directory site
+python3 tools/serve.py
 ```
 
-Then open http://localhost:8411. Opening `site/index.html` directly also works.
+Then open http://localhost:8411. Page addresses have no `.html` (`/services`); the forwarding rules for the live server are in `site/.htaccess`.
 
-The website health check needs PHP 8.1 or newer with curl and dom. To try it, run `php -S localhost:8412 -t site` instead. Its tests: `php tools/test_check.php`.
+The website health check needs PHP 8.1 or newer with curl and dom. To try it, run `php -S localhost:8412 -t site` instead (home page only; it can't open addresses without `.html`). Its tests: `php tools/test_check.php`.
 
 ## Files
 

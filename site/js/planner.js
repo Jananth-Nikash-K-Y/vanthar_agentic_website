@@ -41,7 +41,7 @@
     for (const s of steps) {
       const li = el('li');
       const a = el('a', '', 'service-link');
-      a.href = `services.html#${s.service}`;
+      a.href = `services#${s.service}`;
       a.append(el('strong', s.title), el('span', s.why));
       li.append(a);
       list.append(li);
@@ -53,7 +53,7 @@
     share.target = '_blank';
     share.rel = 'noopener';
     const talk = el('a', t('Ask us to do it'), 'btn btn--secondary');
-    talk.href = `contact.html?service=${steps[0].service}`;
+    talk.href = `contact?service=${steps[0].service}`;
     talk.addEventListener('click', () => { try { sessionStorage.setItem('message', message); } catch { /* private mode: the form just starts empty */ } });
     const row = el('div', '', 'btn-row');
     row.append(share, talk);
