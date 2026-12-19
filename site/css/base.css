@@ -259,7 +259,7 @@ em:is(:lang(ta), :lang(hi)) { font-style: normal; }
   color: var(--ink-muted);
   margin-bottom: var(--space-3);
 }
-.site-footer ul a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site-footer :is(ul a, [data-wa]) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .site-footer ul a:hover { text-decoration: underline; }
 .site-footer__base {
   display: flex;
