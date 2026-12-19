@@ -59,22 +59,18 @@
   }
 
   ready.then(() => {
-    const pick = document.createElement('select');
+    const pick = document.createElement('div');
     pick.className = 'lang-pick';
     pick.dataset.langPick = '';
+    pick.setAttribute('role', 'group');
     pick.setAttribute('aria-label', 'Language / மொழி / भाषा');
     for (const [code, name] of Object.entries(LANGS)) {
-      const o = new Option(name, code, false, code === lang);
-      o.lang = code;
-      pick.append(o);
-    }
-    pick.addEventListener('change', () => {
-      try { localStorage.setItem('lang', pick.value); } catch { /* the address below still carries it */ }
       const url = new URL(location.href);
-      url.searchParams.set('lang', pick.value);
-      location.replace(url);
-      if (url.href === location.href) location.reload();
-    });
-    document.querySelector('.site-header__inner .nav-toggle').before(pick);
+      url.searchParams.set('lang', code);
+      const a = Object.assign(document.createElement('a'), { href: url, textContent: name, lang: code });
+      if (code === lang) a.setAttribute('aria-current', 'true');
+      pick.append(a);
+    }
+    document.querySelector('.brand').after(pick);
   });
 })();

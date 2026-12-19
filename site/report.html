@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Website report (demo) · VanaThar Digital</title>
+  <meta name="description" content="A demo website report with sample numbers.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12100C">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css?v=13">
+  <link rel="stylesheet" href="css/base.css?v=13">
+  <link rel="stylesheet" href="css/sections.css?v=13">
+  <link rel="stylesheet" href="css/report.css?v=13">
+  <script>
+    /* demo gate: no login in this tab, back to the login page */
+    try { if (!sessionStorage.getItem('demo-login')) location.replace('login.html'); } catch { location.replace('login.html'); }
+  </script>
+  <script src="js/report-data.js?v=13" defer></script>
+  <script src="js/report.js?v=13" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo/vanathar-mark.webp" width="44" height="40" alt="">
+        <span class="brand__name">VanaThar <span>Digital</span></span>
+      </a>
+      <button class="btn btn--secondary" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+  <main id="main" class="container report">
+    <p class="report__demo"><strong>Demo.</strong> These are sample numbers, not a real client's website.</p>
+    <div class="report__head">
+      <div>
+        <p class="eyebrow">Welcome back</p>
+        <h1>Your website report</h1>
+      </div>
+      <form class="report__filters" data-filters>
+        <fieldset class="chips">
+          <legend class="visually-hidden">Report length</legend>
+          <label class="chip"><input type="radio" name="span" value="week" checked><span>Weekly</span></label>
+          <label class="chip"><input type="radio" name="span" value="month"><span>Monthly</span></label>
+        </fieldset>
+        <div class="field">
+          <label class="visually-hidden" for="period">Dates</label>
+          <select id="period" name="period"></select>
+        </div>
+      </form>
+    </div>
+    <p class="lead report__say" role="status" data-say></p>
+
+    <section class="tiles-row" aria-label="Main numbers" data-tiles></section>
+
+    <section class="panel" aria-labelledby="visits-title">
+      <h2 id="visits-title">Visits each day</h2>
+      <ul class="legend" role="list">
+        <li><i style="--c: var(--series-phone)"></i>Phone</li>
+        <li><i style="--c: var(--series-computer)"></i>Computer</li>
+      </ul>
+      <div class="chart" data-chart></div>
+      <details class="health__all">
+        <summary>See the numbers</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Visits each day, as a table"><table data-table></table></div>
+      </details>
+    </section>
+
+    <div class="report__two">
+      <section class="panel" aria-labelledby="pages-title">
+        <h2 id="pages-title">Most visited pages</h2>
+        <ol class="bars" role="list" data-bars="pages"></ol>
+      </section>
+      <section class="panel" aria-labelledby="sources-title">
+        <h2 id="sources-title">Where visitors came from</h2>
+        <ol class="bars" role="list" data-bars="sources"></ol>
+      </section>
+    </div>
+
+    <p class="hint report__note">Sample data: daily visits are real page views of a public Wikipedia page, from <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/" target="_blank" rel="noopener">Wikimedia's open data</a> (CC0). Enquiries, opening time, pages and sources are made up.</p>
+  </main>
+</body>
+</html>

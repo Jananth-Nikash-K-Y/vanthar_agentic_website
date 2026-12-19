@@ -15,7 +15,7 @@
   const toResult = () => box.scrollIntoView({ block: innerWidth < 896 ? 'start' : 'nearest' });
   const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 
-  const MORE = { school: 'More admissions', college: 'More admissions', hospital: 'More patients', workshop: 'More repair jobs', shop: 'More customers' };
+  const MORE = { school: 'More admissions', college: 'More admissions', hospital: 'More patients', workshop: 'More repair jobs', shop: 'More customers', jewellery: 'More customers' };
   const STEPS = { // [what to do, why, service id in services.html]
     maps: ['Put your place on Google Maps', 'Add phone, timings and photos. It is free.', 'seo'],
     reviews: ['Ask happy customers for a review', 'Honest reviews help new people trust you.', 'seo'],
@@ -26,6 +26,7 @@
     school: ['Tell parents before admissions open', 'Share dates, fees and how to visit.', 'content'],
     hospital: ['Share health tips and camp dates', 'Useful posts help families remember you.', 'content'],
     workshop: ['Remind customers when service is due', 'A short WhatsApp message is enough.', 'content'],
+    jewellery: ['Share new designs before wedding season', 'Clear photos help families plan their visit.', 'content'],
     shop: ['Share festival offers early', 'People plan before the festival day.', 'content'],
   };
   function builtIn(business, goal) {
@@ -62,11 +63,6 @@
     toResult();
   }
 
-  async function askAi(data) {
-    const res = await fetch('api/ask.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(22000) });
-    return (await res.json()).steps;
-  }
-
   // "More customers" uses each business's own word.
   const more = form.querySelector('[name="goal"][value="more"]').nextElementSibling;
   form.addEventListener('change', (e) => { if (e.target.name === 'business') more.textContent = t(MORE[e.target.value]); });
@@ -88,54 +84,18 @@
       status.textContent = t('One moment');
       plan.replaceChildren();
       toResult();
-      steps = await askAi({ lang, business, goal, text }).catch(() => null);
+      steps = (await window.vanaAI.send({ lang, business, goal, text })).steps;
       button.disabled = false;
     }
     show(steps || builtIn(business, goal));
   });
 
   /* Typing and speaking appear only when the AI is available. */
-  fetch('api/ask.php').then((r) => r.json()).then((d) => {
-    if (!d.ai) return;
+  window.vanaAI.ready.then((on) => {
+    if (!on) return;
     ai = true;
-    form.querySelector('[data-own]').hidden = false;
-    setUpMic();
-  }).catch(() => {});
-
-  function setUpMic() {
-    const mic = form.querySelector('[data-mic]');
-    if (!navigator.mediaDevices || !window.MediaRecorder) return;
-    const label = mic.querySelector('[data-mic-label]');
-    const note = document.getElementById('own-status');
-    let recorder, timer;
-    mic.hidden = false;
-    const idle = (text = '') => { mic.setAttribute('aria-pressed', 'false'); mic.disabled = false; label.textContent = t('Speak'); note.textContent = text; };
-    mic.addEventListener('click', async () => {
-      if (recorder?.state === 'recording') return recorder.stop();
-      mic.disabled = true;
-      let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return idle(t('Please allow the microphone, or type instead.')); }
-      const parts = [];
-      recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
-      recorder.ondataavailable = (e) => parts.push(e.data);
-      recorder.onstop = async () => {
-        clearTimeout(timer);
-        stream.getTracks().forEach((track) => track.stop());
-        mic.disabled = true;
-        note.textContent = t('Writing it down');
-        const body = new FormData();
-        body.append('audio', new Blob(parts, { type: recorder.mimeType }), 'speech');
-        body.append('lang', lang);
-        const text = await fetch('api/ask.php', { method: 'POST', body, signal: AbortSignal.timeout(20000) }).then((r) => r.json()).then((d) => d.text).catch(() => '');
-        if (text) own.value = `${own.value.trim()} ${text}`.trim().slice(0, 500);
-        idle(t(text ? 'Check the words, then tap the button.' : 'We couldn\'t hear that. Try again or type.'));
-      };
-      recorder.start();
-      timer = setTimeout(() => recorder.state === 'recording' && recorder.stop(), 30000);
-      mic.disabled = false;
-      mic.setAttribute('aria-pressed', 'true');
-      label.textContent = t('Stop');
-      note.textContent = t('Listening');
-    });
-  }
+    const box = form.querySelector('[data-own]');
+    box.hidden = false;
+    window.vanaAI.mic(box);
+  });
 })();

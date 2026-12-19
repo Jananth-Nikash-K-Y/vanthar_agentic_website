@@ -61,4 +61,7 @@ ok(!plan_ok(['why' => 'See https://x.com']), 'links refused');
 ok(!plan_ok(['service' => 'loans']), 'unknown service refused');
 ok(!plan_ok([], 'ta') && !plan_ok([], 'hi'), 'wrong language refused');
 ok(clean_steps(['steps' => []], 'en') === null && clean_steps(null, 'en') === null, 'empty answer refused');
+ok(clean_answer('We help people near you find you.', 'en') !== null, 'clean answer');
+foreach (['It costs Rs. 500.', 'We guarantee it.', 'See www.x.com', '', str_repeat('a', 601)] as $bad) ok(clean_answer($bad, 'en') === null, 'bad answer refused');
+ok(clean_answer('Hello', 'ta') === null && clean_answer('Hello', 'hi') === null, 'answer in the wrong language refused');
 echo "$n checks passed with the helper\n";

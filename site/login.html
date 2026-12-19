@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Client login (demo) · VanaThar Digital</title>
+  <meta name="description" content="A demo of the VanaThar Digital client login.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12100C">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css?v=13">
+  <link rel="stylesheet" href="css/base.css?v=13">
+  <link rel="stylesheet" href="css/sections.css?v=13">
+  <link rel="stylesheet" href="css/report.css?v=13">
+  <script src="js/login.js?v=13" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo/vanathar-mark.webp" width="44" height="40" alt="">
+        <span class="brand__name">VanaThar <span>Digital</span></span>
+      </a>
+      <nav class="site-nav" id="site-menu" aria-label="Main">
+        <ul role="list">
+          <li><a href="services.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.500z"/><path d="M12 10c0-3 2-5.500 6-5.500 0 3.200-2 5.500-6 5.500z"/></svg><span>Services</span></a></li>
+          <li><a href="index.html#process"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c3-6 6-2 9-8s4-6 5-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg><span>How we work</span></a></li>
+          <li><a href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c3-5 6-5 9-2s6 2 9-2"/><circle cx="16" cy="7" r="3"/></svg><span>About</span></a></li>
+          <li><a href="login.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg><span>Login</span></a></li>
+          <li><a class="is-main" href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Talk to us</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="login">
+    <div class="login__card">
+      <p class="demo-tag">Demo</p>
+      <h1>Welcome! <em>Come on in.</em></h1>
+      <p class="lead">We're glad you're here. Let's see how your website is growing.</p>
+      <p class="form-status" role="status" data-out></p>
+      <p class="login__demo">This is a demo with sample numbers. Use name <strong>demo</strong> and password <strong>demo</strong>. Don't type a real password.</p>
+      <form class="form" data-login>
+        <div class="field">
+          <label for="user">Name</label>
+          <input id="user" name="user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required aria-describedby="login-error">
+        </div>
+        <div class="field">
+          <label for="pass">Password</label>
+          <input id="pass" name="pass" type="password" autocomplete="off" maxlength="40" required aria-describedby="login-error">
+          <p class="error" id="login-error" role="alert"></p>
+        </div>
+        <button class="btn btn--primary" type="submit">Log in</button>
+      </form>
+      <noscript><p class="draft-banner">This demo needs JavaScript.</p></noscript>
+    </div>
+  </main>
+</body>
+</html>

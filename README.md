@@ -24,8 +24,11 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/js/i18n.js`, `site/lang/*.json` | Language switch, Tamil and Hindi texts |
 | `site/js/health.js`, `site/api/check.php` | Website health check: the form and results, and the server part that opens the site. Limits are at the top of `check.php`. |
 | `site/js/contact.js` | Contact form. Opens WhatsApp with the message typed in; nothing is stored |
-| `site/js/main.js` | Mobile menu, reveal, footer year |
-| `site/assets/video/` | Film clips (`-2k` for wide screens, `-tall` for upright phones) and their stills |
+| `site/js/grove.js` | The drawn desert that grows into a forest at the end |
+| `site/js/ai.js`, `site/js/ask.js` | Link to the AI (`api/ask.php`) and the "Ask us anything" questions |
+| `site/login.html`, `site/report.html` | Demo client login and report. Sample data in `js/report-data.js`. The login is checked in the browser only and protects nothing; real clients need a server login |
+| `site/js/main.js` | Reveal, footer year |
+| `site/assets/video/` | Film clips (`-2k` for wide screens, `-tall` for upright phones) and their stills. `.av1.mp4` files are the smaller versions for newer devices |
 | `tools/` | Source clips, logo original and the scripts that made the assets. Not needed on the server. |
 
 ## Change things
@@ -53,5 +56,6 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | dawn | Florian Delée | 29660257 |
 | desert | Adrien JACTA | 5358448 |
 | rain | Major &Wang | 37948770 |
+| stream | Street Donkey | 10706309 |
 | growth | David Roberts | 8522207 |
 | forest | OvO Films | 34698830 |
