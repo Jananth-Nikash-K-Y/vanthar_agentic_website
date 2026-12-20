@@ -45,7 +45,7 @@
     root.classList.add('lang-wait'); // hides the page for a moment so English doesn't flash first
     const reveal = () => root.classList.remove('lang-wait');
     setTimeout(reveal, 2000);
-    Promise.all([fetch(`${base}lang/${lang}.json?v=19`).then((r) => r.json()), ready]).then(([d]) => {
+    Promise.all([fetch(`${base}lang/${lang}.json?v=21`).then((r) => r.json()), ready]).then(([d]) => {
       dict = d;
       translate(document.body);
       const english = document.querySelector('[data-english-only]');
@@ -54,6 +54,7 @@
         note.lang = lang;
         english.prepend(note);
       }
+      dispatchEvent(new Event('translated')); // scripts with changing text write it again
       dispatchEvent(new Event('resize')); // text lengths changed: the film measures itself again
     }).catch(() => { root.lang = 'en-IN'; }).finally(reveal);
   }

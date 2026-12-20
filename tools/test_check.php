@@ -68,3 +68,13 @@ ok(report_text(['site' => 'a.com', 'checks' => [['ok' => false, 'text' => 'No si
 foreach ([null, 'x', [], ['site' => 'a.com', 'checks' => []], ['site' => 'a.com', 'checks' => ['x']], ['site' => [], 'checks' => [['text' => 'x']]], ['site' => 'a', 'checks' => array_fill(0, 31, ['text' => 'x'])]] as $bad) ok(report_text($bad) === null, 'odd check result refused');
 ok(gist('<title>Shop</title><body><script>bad()</script><p>Fresh bread</p></body>') === 'Shop Fresh bread', 'page words without scripts');
 echo "$n checks passed with the helper\n";
+
+/* Live report numbers (report.php): only a full run of days is used. */
+const REPORT_TEST = true;
+require __DIR__ . '/../site/api/report.php';
+$run = fn(int $n, int $skip = -1): array => ['items' => array_values(array_filter(array_map(fn($i) => $i === $skip ? null : ['timestamp' => gmdate('Ymd', 1780272000 + $i * 86400) . '00', 'views' => $i], range(0, $n - 1))))];
+$m = merge_days($run(102), $run(101));
+ok($m && count($m['phone']) === 98 && $m['phone'][97] === 100 && $m['start'] === gmdate('Y-m-d', 1780272000 + 3 * 86400), 'latest 98 shared days');
+ok(merge_days($run(102, 50), $run(102)) === null, 'a missing day is refused');
+foreach ([null, [], ['items' => 'x'], $run(40)] as $bad) ok(merge_days($bad, $run(102)) === null, 'bad live numbers refused');
+echo "$n checks passed with the report\n";

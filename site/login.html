@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Client login (demo) · VanaThar Digital</title>
-  <meta name="description" content="A demo of the VanaThar Digital client login.">
+  <title>Login · VanaThar Digital</title>
+  <meta name="description" content="Try the VanaThar Digital demo report, or log in as a client.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#12100C">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -12,11 +12,12 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=19">
-  <link rel="stylesheet" href="css/base.css?v=19">
-  <link rel="stylesheet" href="css/sections.css?v=19">
-  <link rel="stylesheet" href="css/report.css?v=19">
-  <script src="js/login.js?v=19" defer></script>
+  <link rel="stylesheet" href="css/tokens.css?v=21">
+  <link rel="stylesheet" href="css/base.css?v=21">
+  <link rel="stylesheet" href="css/sections.css?v=21">
+  <link rel="stylesheet" href="css/report.css?v=21">
+  <script src="js/i18n.js?v=21"></script>
+  <script src="js/login.js?v=21" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,23 +42,22 @@
   </header>
   <main id="main" class="login">
     <div class="login__card">
-      <p class="demo-tag">Demo</p>
       <h1>Welcome! <em>Come on in.</em></h1>
       <p class="lead">We're glad you're here. Let's see how your website is growing.</p>
       <p class="form-status" role="status" data-out></p>
-      <p class="login__demo">This is a demo with sample numbers. Use name <strong>demo</strong> and password <strong>demo</strong>. Don't type a real password.</p>
-      <form class="form" data-login>
-        <div class="field">
-          <label for="user">Name</label>
-          <input id="user" name="user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required aria-describedby="login-error">
-        </div>
-        <div class="field">
-          <label for="pass">Password</label>
-          <input id="pass" name="pass" type="password" autocomplete="off" maxlength="40" required aria-describedby="login-error">
-          <p class="error" id="login-error" role="alert"></p>
-        </div>
-        <button class="btn btn--primary" type="submit">Log in</button>
-      </form>
+      <div class="login__ways">
+        <section class="login__way login__way--demo" aria-labelledby="demo-title">
+          <h2 id="demo-title">Try the demo</h2>
+          <p>See the report our clients get. No name or password needed.</p>
+          <button class="btn btn--primary" type="button" data-demo>Open the demo report</button>
+          <a href="sample">See a sample website</a>
+        </section>
+        <section class="login__way" aria-labelledby="client-title">
+          <h2 id="client-title">Client login</h2>
+          <p>Opening soon. Each client will get their own name and password.</p>
+          <a class="btn btn--secondary" href="https://wa.me/919629866755" target="_blank" rel="noopener">Ask us on WhatsApp</a>
+        </section>
+      </div>
       <noscript><p class="draft-banner">This demo needs JavaScript.</p></noscript>
     </div>
   </main>
