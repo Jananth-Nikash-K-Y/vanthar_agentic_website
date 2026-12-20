@@ -1,6 +1,48 @@
 # VanaThar Digital website
 
-Plain HTML, CSS and JavaScript. No build step, no CDN, no trackers.
+The website of VanaThar Digital: digital marketing for schools, colleges, hospitals, workshops, jewellers and shops across India.
+
+**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.3 (20 December 2026)
+
+Plain HTML, CSS and JavaScript, plus four small PHP files on the server. No build step, no CDN, no trackers.
+
+## What's on the website
+
+- **Scroll film:** a desert turns into a forest as you scroll. 4K on large screens with fast internet; smaller clips or still pictures on phones and slow lines.
+- **How we work:** pick a business and tap through the steps as the glasses fill.
+- **What happens when people can't find you:** five real figures, each with its source, what we do and a way to start.
+- **Growing forest:** a drawn desert grows into a forest, slowly, from right to left.
+- **[Sample website](https://vanathar.com/sample):** pick a school, clinic, jeweller or shop, type a name, and tap six tips. The business is made up.
+- **[Login](https://vanathar.com/login) and demo report:** a garden of visits, real public visitor numbers, a live speed test and three next steps. Made-up parts are marked "Sample". Real client logins are not built yet.
+- **Contact:** opens WhatsApp with the message already typed.
+- **Languages:** English, Tamil and Hindi on the home, contact, login, sample and report pages. The other pages are in English for now.
+- **For everyone:** works from 320 px wide and with a keyboard, and stays still for people who turn motion off.
+
+## Smart and agentic parts
+
+Each one does a small job for the visitor. The visitor always starts it, and nothing is sent to anyone on their behalf.
+
+| Part | What it does by itself | Uses AI? |
+|---|---|---|
+| **Website check** | Opens the address the visitor types, runs up to 16 checks (speed, security, phones, Google basics), and puts what to fix first at the top | No, fixed checks |
+| **Explain my result** | Reads the check result and the words on the page, then says in plain words what is good and what to fix | Yes |
+| **Ask about my result** | Answers typed or spoken questions about that result, in the visitor's language | Yes |
+| **3-step helper** | Turns a business type, a need and the visitor's own words into three first steps | Yes, with built-in steps as the backup |
+| **Speak button** | Turns speech into text, for the visitor to check before sending. It never talks back | Yes |
+| **Demo report** | Gets fresh visitor numbers every few hours, tests the site's speed, and picks next steps from the numbers | No, fixed rules |
+
+**How a website check with AI works**
+
+1. The visitor types an address. `check.php` opens that site and runs the checks.
+2. The page shows the result, then sends it to `ask.php`.
+3. `ask.php` asks the AI, then checks the answer: short, in the right language, with no prices, links or guarantees.
+4. If the answer fails, a second, smaller model tries. If that fails too, the page works without the AI.
+
+**What it is not:** the AI doesn't act on its own. It can't browse, send messages, change the website or remember past visitors. Each request gets one answer.
+
+**AI service:** [Groq](https://groq.com): `openai/gpt-oss-120b`, with `openai/gpt-oss-20b` as the second, and `whisper-large-v3-turbo` for speech. Our server doesn't keep recordings or questions.
+
+**Daily limits:** 20 AI answers and 20 recordings for each internet connection; 200 and 100 for the whole website. Website checks: 5 every 10 minutes for each connection. The numbers are in `ask.php` and `check.php`.
 
 ## Run it
 
@@ -10,7 +52,7 @@ python3 tools/serve.py
 
 Then open http://localhost:8411. Page addresses have no `.html` (`/services`); the forwarding rules for the live server are in `site/.htaccess`.
 
-The website health check needs PHP 8.1 or newer with curl and dom. To try it, run `php -S localhost:8412 -t site` instead (home page only; it can't open addresses without `.html`). Its tests: `php tools/test_check.php`.
+The website check, the AI and the live report numbers need PHP 8.1 or newer with curl and dom. To try them, run `php -S localhost:8412 -t site` instead (home page only; it can't open addresses without `.html`). Tests for the server files: `php tools/test_check.php`.
 
 ## Files
 
@@ -19,6 +61,7 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/*.html` | The pages. All text lives here. |
 | `site/css/tokens.css` | Colours, fonts, spacing |
 | `site/css/base.css`, `sections.css` | Shared components, page sections |
+| `site/css/report.css`, `sample.css` | Login and report pages, sample website |
 | `site/js/story.js` | Home film (scroll, crossfade, playback) |
 | `site/js/planner.js`, `site/api/ask.php` | The "3 steps" helper: built-in steps, and the Groq part (own words, voice) |
 | `site/js/i18n.js`, `site/lang/*.json` | Language switch, Tamil and Hindi texts |
@@ -26,9 +69,10 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/js/contact.js` | Contact form. Opens WhatsApp with the message typed in; nothing is stored |
 | `site/js/grove.js` | The drawn desert that grows into a forest at the end |
 | `site/js/ai.js` | Link to the AI (`api/ask.php`) and the microphone |
+| `site/api/common.php` | Shared by the server files: visitor limits, and a rule that only our own pages may use the AI and the check |
 | `site/js/process.js` | "How we work": pick a business and tap through the steps |
 | `site/login.html`, `site/report.html`, `site/api/report.php` | Login page and demo report. Visits are live public Wikipedia numbers, saved on the server for four hours; saved days in `js/report-data.js` are the backup. The demo protects nothing; real clients need a server login |
-| `site/sample.html`, `js/sample.js` | Sample website with tips, for four kinds of business. Nothing typed there is sent |
+| `site/sample.html`, `site/js/sample.js` | Sample website with tips, for four kinds of business. Nothing typed there is sent |
 | `site/js/main.js` | Reveal, footer year |
 | `site/assets/video/` | Film clips (`-4k` for large screens on fast connections, `-2k` for other wide screens, `-tall` for upright phones) and their stills. `.av1.mp4` files are the smaller versions for newer devices |
 | `tools/` | Source clips, logo original and the scripts that made the assets. Not needed on the server. |
@@ -40,13 +84,29 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 - **Film:** put a new source in `tools/video-src/hd/`, edit `CLIPS` in `tools/make_clips.py`, then run `python3 -I tools/make_clips.py` (needs ffmpeg and Pillow). `PUSH_IN` in `story.js` sets the slow zoom.
 - **Helper:** edit `STEPS` in `planner.js`. The WhatsApp number is in the HTML: `grep -rn 'wa.me' site/`.
 - **Languages:** if you change an English text, change the same text in both `site/lang/` files, or it shows in English.
-- **Groq key:** save it as `groq.key` next to the `site` folder (on the server: next to `public_html`, never inside). Without it, the helper uses its built-in steps.
+- **Groq key:** save it as `groq.key` next to the `site` folder (on the server: next to `public_html`, never inside). Without it, the helper uses its built-in steps and the other AI parts stay hidden. Never put the key in this repository.
+- **Report numbers:** they come from `site/api/report.php`. To refresh the saved backup days, edit `site/js/report-data.js`.
+- **After changing a CSS, JS or language file:** raise the `?v=` number in the pages and in `i18n.js`, so visitors get the new file.
 
-## Before launch
+## Releases
+
+| Release | Date | What was added |
+|---|---|---|
+| R1.0 | 18 December 2026 | First public release, replacing the old WordPress site |
+| R1.1 | 19 December 2026 | WhatsApp, 3-step helper, website check, Tamil and Hindi, shorter home page, 2K film |
+| R1.2 | 19 December 2026 | Redesign: bottom bar, real stream in the film, filling glasses, growing forest, demo login and report, clean page addresses |
+| R1.3 | 20 December 2026 | 4K film, slower right-to-left forest, tappable steps, real problems with sources, AI switched on in the website check and helper, sample website, new login page, report with real visitor numbers |
+
+## Still to do
 
 - Replace every placeholder: `grep -rn 'data-ph' site/`
-- Replace `example.com` in `site/sitemap.xml` and `site/robots.txt`, and make each `og:image` a full URL.
-- Use a host that supports byte-range requests (nearly all do). iPhones need it to play video.
+- Real client logins, checked on the server
+- Tamil and Hindi: a native reader's check, and the pages still in English
+- Test on a real iPhone and Android phone
+
+## Moving to another host
+
+It needs PHP, `.htaccess` support, and byte-range requests (iPhones need them to play video).
 
 ## Licences
 
