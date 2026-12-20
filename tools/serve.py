@@ -10,4 +10,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return str(page) if not pathlib.Path(file).exists() and page.exists() else file
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8411
+http.server.ThreadingHTTPServer.request_queue_size = 128  # a page asks for many files at once
 http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=str(SITE))).serve_forever()

@@ -3,8 +3,8 @@
    Only one clip plays at a time; the next one is fetched as soon as the current one can play. Nothing loads before the page itself.
    Reduced motion, Data Saver or a 2G-speed connection: still frames (posters) only, no playback, no zoom.
 
-   To change a clip: see tools/make_clips.py, which writes <name>-2k.mp4, <name>-tall.mp4 (and .av1.mp4 versions)
-   and the still <name>-2k.webp. */
+   To change a clip: see tools/make_clips.py, which writes <name>-4k.mp4, <name>-2k.mp4, <name>-tall.mp4 (and .av1.mp4 versions)
+   and the still <name>-2k.webp. data-4k marks the clips that have a 4K version. */
 (() => {
   const section = document.querySelector('[data-journey]');
   if (!section) return;
@@ -17,8 +17,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const net = navigator.connection;
   const saveData = !!net && (net.saveData || /2g/.test(net.effectiveType)); // not 3G: browsers often report "3g" on ordinary Indian connections
-  const tall = matchMedia('(max-aspect-ratio: 5/8)'); // upright phones show only the middle, so they get the light 810x1440 crop
-  let centers = [], onScreen = true, loaded = false, queued = false, av1 = false;
+  const tall = matchMedia('(max-aspect-ratio: 5/8)'); // upright phones show only the middle, so they get the 1080x1920 crop
+  let centers = [], onScreen = true, loaded = false, queued = false, av1 = false, big = false;
+  const slow = !!net && (net.effectiveType === '3g' || net.downlink < 5);
   const moving = () => !reduced.matches && !saveData;
 
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -41,7 +42,7 @@
   // Attach the still, and once the page has loaded (and motion is allowed) start buffering the clip.
   function wake(v) {
     if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
-    if (loaded && moving() && v.dataset.src) { v.preload = 'auto'; v.src = (tall.matches ? v.dataset.srcTall : v.dataset.src).replace('.mp4', av1 ? '.av1.mp4' : '.mp4'); delete v.dataset.src; }
+    if (loaded && moving() && v.dataset.src) { v.preload = 'auto'; v.src = (tall.matches ? v.dataset.srcTall : big && '4k' in v.dataset ? v.dataset.src.replace('-2k', '-4k') : v.dataset.src).replace('.mp4', av1 ? '.av1.mp4' : '.mp4'); delete v.dataset.src; }
   }
 
   function render() {
@@ -56,7 +57,7 @@
       if (i >= k && (i < p + 1 || i < k + ahead)) wake(v); // the current clip, then the next one; clips jumped past never load
       v.style.opacity = i === k ? 1 : i === k + 1 ? mix : 0;
       // Only the stronger clip plays; the other holds its frame while they blend. Two at once drops scrolling below 60 fps.
-      if (live && i === (mix < 0.5 ? k : k + 1)) { if (v.paused && v.currentSrc) v.play().catch(() => {}); } // refused autoplay (e.g. Low Power Mode) keeps the still
+      if (live && i === (mix < 0.5 ? k : k + 1)) { if (v.paused && v.currentSrc && (!slow || v.readyState > 3 || v.currentTime)) v.play().catch(() => {}); } // slow connection or refused autoplay (e.g. Low Power Mode): the sharp still stays
       else if (!v.paused) v.pause();
       v.style.transform = moving() ? `scale(${(1 + PUSH_IN * clamp01((p - i + 0.7) / 1.4)).toFixed(4)})` : '';
     });
@@ -76,12 +77,18 @@
 
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', remeasure);
-  // The half-size AV1 files are used only where the device says it plays them smoothly, and cheaply unless the connection is slow.
+  // 4K only where the screen can show it, the connection can carry it and the device plays it smoothly. Same care for the half-size AV1 files.
+  const plays = (codec, width, height, bitrate) => navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: `video/mp4; codecs="${codec}"`, width, height, bitrate, framerate: 30 } });
   const start = async () => {
+    const nav = performance.getEntriesByType('navigation')[0];
+    const fast = net ? net.effectiveType === '4g' && net.downlink >= 8 : !!nav && nav.loadEventStart < 2500; // Safari and Firefox don't say, so judge by how quickly the page came
+    big = !tall.matches && fast && innerWidth * devicePixelRatio > 1920;
+    const size = tall.matches ? [1080, 1920] : big ? [3840, 2160] : [2560, 1440];
     try {
-      const q = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.12M.08"', width: tall.matches ? 810 : 2560, height: 1440, bitrate: 2500000, framerate: 30 } });
-      av1 = q.supported && q.smooth && (q.powerEfficient || net?.effectiveType === '3g' || net?.downlink < 5);
-    } catch { /* older browser: H.264 */ }
+      const q = await plays('av01.0.12M.08', ...size, 6000000);
+      av1 = q.supported && q.smooth && (q.powerEfficient || slow);
+      if (big && !av1) big = (await plays('avc1.640033', ...size, 12000000)).smooth;
+    } catch { big = false; /* older browser: H.264 */ }
     loaded = true;
     remeasure();
   };
@@ -92,6 +99,7 @@
   reduced.addEventListener('change', queue);
   new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; queue(); }).observe(section);
   clips.forEach((v) => ['canplay', 'canplaythrough'].forEach((e) => v.addEventListener(e, queue))); // start a clip as soon as it can play
+  clips.forEach((v) => v.addEventListener('waiting', () => { if (v.currentTime > 0.5 && v.readyState < 3) big = false; })); // 4K stalled: the next clips come in 2K
 
   measure();
   render();

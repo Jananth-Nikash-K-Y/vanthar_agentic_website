@@ -28,7 +28,7 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/js/ai.js`, `site/js/ask.js` | Link to the AI (`api/ask.php`) and the "Ask us anything" questions |
 | `site/login.html`, `site/report.html` | Demo client login and report. Sample data in `js/report-data.js`. The login is checked in the browser only and protects nothing; real clients need a server login |
 | `site/js/main.js` | Reveal, footer year |
-| `site/assets/video/` | Film clips (`-2k` for wide screens, `-tall` for upright phones) and their stills. `.av1.mp4` files are the smaller versions for newer devices |
+| `site/assets/video/` | Film clips (`-4k` for large screens on fast connections, `-2k` for other wide screens, `-tall` for upright phones) and their stills. `.av1.mp4` files are the smaller versions for newer devices |
 | `tools/` | Source clips, logo original and the scripts that made the assets. Not needed on the server. |
 
 ## Change things

@@ -1,4 +1,5 @@
-/* The closing scene: a desert at dusk. As you scroll, rain falls, a river runs through and a dense forest grows.
+/* The closing scene: a desert at dusk. Once it is on screen, rain crosses from right to left,
+   a river runs through and a dense forest grows behind the rain. It plays once, at its own slow pace (SECONDS).
    Everything is drawn on a canvas; there are no image files. Reduced motion: the grown forest, as a still. */
 (() => {
   const section = document.querySelector('[data-grove]');
@@ -6,6 +7,8 @@
   const canvas = section.querySelector('canvas');
   const c = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const SECONDS = 14; // how long the desert takes to become a forest
+  const SPREAD = 1.35; // the change crosses the screen as a soft edge, not a hard line
   const TAU = Math.PI * 2;
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -50,7 +53,8 @@
   let sprites;
 
   /* ---- Layout ---- */
-  let w = 0, h = 0, horizon = 0, plants = [], blades = [];
+  let w = 0, h = 0, horizon = 0, plants = [], blades = [], dry, lush, blend;
+  const arrives = (x) => clamp((1 - x / w) / SPREAD); // when the change reaches x: the right edge first
   const riverX = (z) => w * (0.6 + 0.13 * Math.sin(z * 4.4 + 0.5) * (0.35 + z) - 0.1 * z); // z: 0 at the horizon, 1 at the front
   const riverW = (z) => Math.max(2, (0.012 + 0.2 * z * z) * Math.min(w, 1100));
   const ground = (z) => horizon + (h - horizon) * Math.pow(z, 1.35);
@@ -70,15 +74,17 @@
         const x = (i + 0.5 + (rnd() - 0.5) * 0.9) / n * w * 1.06 - w * 0.03;
         const tall = (56 + 400 * z) * unit * (0.78 + rnd() * 0.45);
         const gap = Math.abs(x - riverX(z)) - riverW(z) / 2;
-        if (gap < tall * (tone === 2 ? 0.34 : 0.12)) continue; // keep the river open
-        plants.push({ x, z, tall, tone, shape: Math.floor(rnd() * 5), flip: rnd() > 0.5 ? 1 : -1, born: clamp(0.34 + (gap / w) * 0.45 + rnd() * 0.16), sway: rnd() * TAU }); // life starts at the water
+        if (gap < tall * (tone === 2 ? 0.42 : 0.3)) continue; // keep the river open
+        plants.push({ x, z, tall, tone, shape: Math.floor(rnd() * 5), flip: rnd() > 0.5 ? 1 : -1, born: arrives(x) + 0.05 + rnd() * 0.06, sway: rnd() * TAU });
       }
     }
-    blades = Array.from({ length: Math.round(w / 5) }, () => ({ x: rnd() * w, y: h - rnd() * rnd() * h * 0.2, len: 8 + rnd() * 20, lean: (rnd() - 0.5) * 9, born: 0.3 + rnd() * 0.4 }));
+    blades = Array.from({ length: Math.round(w / 5) }, () => ({ x: rnd() * w, y: h - rnd() * rnd() * h * 0.2, len: 8 + rnd() * 20, lean: (rnd() - 0.5) * 9, born: 0 }));
+    for (const b of blades) b.born = arrives(b.x) + 0.04;
+    dry = layer(d, 0); lush = layer(d, 1); blend = layer(d);
   }
 
   const ridge = (x, a, b, k) => Math.sin(x / w * a + k) * 0.6 + Math.sin(x / w * b + k * 2.3) * 0.4;
-  function land(top, height, a, b, k, from, to) {
+  function land(c, top, height, a, b, k, from, to) {
     const g = c.createLinearGradient(0, top - height, 0, top + height * 3);
     g.addColorStop(0, css(from)); g.addColorStop(1, css(to));
     c.fillStyle = g;
@@ -87,8 +93,16 @@
     c.lineTo(w, h); c.fill();
   }
 
-  function draw(g, s) {
-    const green = smooth(0.25, 0.9, g);
+  /* Sky, sun and ground, painted once dry and once green. */
+  function layer(d, green) {
+    const el = document.createElement('canvas');
+    el.width = canvas.width; el.height = canvas.height;
+    const c = el.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0);
+    if (green !== undefined) scenery(c, green);
+    return el;
+  }
+  function scenery(c, green) {
     // sky
     const sky = c.createLinearGradient(0, 0, 0, horizon + 20);
     sky.addColorStop(0, '#12100C'); // the page above
@@ -102,10 +116,10 @@
     sun.addColorStop(0, 'rgb(255 236 190 / 0.95)'); sun.addColorStop(0.035, 'rgb(255 214 140 / 0.8)'); sun.addColorStop(0.16, 'rgb(250 180 96 / 0.28)'); sun.addColorStop(1, 'rgb(250 180 96 / 0)');
     c.fillStyle = sun; c.fillRect(0, 0, w, h);
     // hills, then the sand that turns to soil and grass
-    land(horizon - h * 0.02, h * 0.035, 9, 17, 1.2, mix([150, 96, 62], [92, 116, 96], green), mix([120, 74, 46], [60, 88, 68], green));
-    land(horizon + h * 0.015, h * 0.018, 7, 13, 4, mix([190, 128, 70], [84, 104, 62], green), mix([96, 60, 36], [26, 46, 28], green));
-    land(horizon + h * 0.12, h * 0.03, 5, 8, 2.2, mix([164, 106, 58], [52, 78, 42], green), mix([70, 44, 28], [16, 32, 20], green));
-    land(horizon + h * 0.27, h * 0.035, 4, 7, 5.4, mix([120, 76, 44], [30, 52, 30], green), mix([40, 27, 18], [10, 20, 13], green));
+    land(c, horizon - h * 0.02, h * 0.035, 9, 17, 1.2, mix([150, 96, 62], [92, 116, 96], green), mix([120, 74, 46], [60, 88, 68], green));
+    land(c, horizon + h * 0.015, h * 0.018, 7, 13, 4, mix([190, 128, 70], [84, 104, 62], green), mix([96, 60, 36], [26, 46, 28], green));
+    land(c, horizon + h * 0.12, h * 0.03, 5, 8, 2.2, mix([164, 106, 58], [52, 78, 42], green), mix([70, 44, 28], [16, 32, 20], green));
+    land(c, horizon + h * 0.27, h * 0.035, 4, 7, 5.4, mix([120, 76, 44], [30, 52, 30], green), mix([40, 27, 18], [10, 20, 13], green));
     // wind lines in the sand
     if (green < 0.9) {
       c.lineWidth = 1;
@@ -117,8 +131,21 @@
         c.stroke();
       }
     }
+  }
+
+  function draw(g, s) {
+    const green = smooth(0.25, 0.9, g);
+    const edge = w * (1 - g * SPREAD); // the change runs leftwards; behind it the ground is green
+    c.drawImage(dry, 0, 0, w, h);
+    if (g > 0) {
+      const b = blend.getContext('2d'), m = b.createLinearGradient(edge, 0, edge + w * (SPREAD - 1), 0);
+      m.addColorStop(0, 'rgb(0 0 0 / 0)'); m.addColorStop(1, '#000');
+      b.globalCompositeOperation = 'copy'; b.fillStyle = m; b.fillRect(0, 0, w, h);
+      b.globalCompositeOperation = 'source-in'; b.drawImage(lush, 0, 0, w, h);
+      c.drawImage(blend, 0, 0, w, h);
+    }
     // the river runs from the hills to the front
-    const reach = smooth(0.16, 0.52, g);
+    const reach = smooth(0.2, 0.8, g);
     if (reach > 0) {
       const steps = 46, L = [], R = [];
       for (let i = 0; i <= steps; i++) {
@@ -126,13 +153,13 @@
         L.push([riverX(z) - half + wob, ground(z) + 3]); R.push([riverX(z) + half + wob, ground(z) + 3]);
       }
       const water = c.createLinearGradient(0, horizon, 0, h);
-      water.addColorStop(0, 'rgb(250 218 160)'); water.addColorStop(0.2, css(mix([206, 168, 118], [156, 178, 150], green))); water.addColorStop(0.6, css(mix([96, 110, 108], [54, 96, 98], green))); water.addColorStop(1, 'rgb(14 34 38)');
+      water.addColorStop(0, css(mix([232, 190, 130], [120, 150, 132], green))); water.addColorStop(0.2, css(mix([196, 156, 108], [96, 136, 126], green))); water.addColorStop(0.6, css(mix([96, 110, 108], [54, 96, 98], green))); water.addColorStop(1, 'rgb(14 34 38)');
       c.fillStyle = water;
       c.beginPath(); L.forEach(([x, y]) => c.lineTo(x, y)); R.reverse().forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill();
       c.save(); c.clip();
       for (let i = 0; i < 44; i++) { // moving light on the water
-        const z = ((i * 0.618 + s * 0.035) % 1) * reach, ww = riverW(z);
-        c.fillStyle = `rgb(255 244 214 / ${0.10 + 0.18 * Math.abs(Math.sin(s * 1.3 + i * 2.1))})`;
+        const z = ((i * 0.618 + s * 0.02) % 1) * reach, ww = riverW(z);
+        c.fillStyle = `rgb(255 244 214 / ${0.10 + 0.18 * Math.abs(Math.sin(s * 0.8 + i * 2.1))})`;
         c.fillRect(riverX(z) + ((i * 0.37) % 1 - 0.5) * ww, ground(z) + 3, ww * (0.1 + (i % 4) * 0.06), 1 + z * 1.6);
       }
       c.restore();
@@ -148,7 +175,7 @@
           c.fillStyle = m; c.fillRect(0, y - h * 0.05, w, h * 0.1);
         }
       }
-      const grow = smooth(t.born, t.born + 0.26, g);
+      const grow = smooth(t.born, t.born + 0.14, g);
       if (grow <= 0) continue;
       const tall = t.tall * grow, wide = tall * (0.75 + 0.25 * grow);
       c.save();
@@ -162,25 +189,31 @@
     c.strokeStyle = css(mix([96, 110, 46], [42, 74, 32], green));
     c.beginPath();
     for (const b of blades) {
-      const k = smooth(b.born, b.born + 0.2, g);
+      const k = smooth(b.born, b.born + 0.14, g);
       if (k > 0) { c.moveTo(b.x, b.y); c.quadraticCurveTo(b.x, b.y - b.len * k * 0.6, b.x + b.lean * k + Math.sin(s + b.x) * 1.2, b.y - b.len * k); }
     }
     c.stroke();
-    // first rain
-    const rain = smooth(0.06, 0.16, g) * (1 - smooth(0.36, 0.5, g));
+    // the rain leads the change across
+    const rain = smooth(0, 0.05, g) * (1 - smooth(0.74, 0.86, g));
     if (rain > 0) {
-      c.fillStyle = `rgb(20 26 30 / ${0.28 * rain})`; c.fillRect(0, 0, w, h);
-      c.strokeStyle = `rgb(214 226 226 / ${0.3 * rain})`; c.lineWidth = 1;
-      c.beginPath();
-      for (let i = 0; i < w / 7; i++) { const x = (i * 97.3) % (w + 60), y = (i * 61.7 + s * (620 + i % 5 * 60)) % (h + 40) - 40; c.moveTo(x, y); c.lineTo(x - 4, y + 20); }
-      c.stroke();
+      const shower = edge + w * 0.05, reach = Math.max(160, w * 0.24);
+      c.lineWidth = 1;
+      for (const strength of [0.12, 0.22, 0.34]) { // three passes: light at the sides, heavy in the middle
+        c.strokeStyle = `rgb(214 226 226 / ${strength * rain})`;
+        c.beginPath();
+        for (let i = 0; i < 90; i++) {
+          const side = ((i * 0.7549 + strength * 7) % 1) * 2 - 1, x = shower + side * reach * (1.25 - strength * 2), y = ((i * 0.5698 % 1) * (h + 40) + s * (430 + i % 7 * 25)) % (h + 40) - 40;
+          c.moveTo(x, y); c.lineTo(x - 4, y + 20);
+        }
+        c.stroke();
+      }
     }
     // birds come back
     const birds = smooth(0.82, 0.96, g);
     if (birds > 0) {
       c.strokeStyle = `rgb(24 26 20 / ${0.75 * birds})`; c.lineWidth = 1.5;
       for (let i = 0; i < 7; i++) {
-        const x = (w * (0.15 + i * 0.045) + s * 16 + (i % 3) * 22) % (w + 60) - 30, y = horizon - h * (0.17 + (i % 4) * 0.022) + Math.sin(s * 0.6 + i) * 5, f = Math.sin(s * 6 + i * 1.3) * 4, k = 6 + i % 3;
+        const x = w + 30 - (w * (0.35 + i * 0.045) + s * 10 + (i % 3) * 22) % (w + 60), y = horizon - h * (0.17 + (i % 4) * 0.022) + Math.sin(s * 0.6 + i) * 5, f = Math.sin(s * 4 + i * 1.3) * 4, k = 6 + i % 3;
         c.beginPath(); c.moveTo(x - k, y - f); c.quadraticCurveTo(x - k / 2, y - 3, x, y); c.quadraticCurveTo(x + k / 2, y - 3, x + k, y - f); c.stroke();
       }
     }
@@ -190,15 +223,15 @@
     c.fillStyle = veil; c.fillRect(0, 0, w, h);
   }
 
-  /* ---- Growth follows the scroll, so the visitor controls it ---- */
-  let g = 0, near = false, running = false;
-  const target = () => { const r = section.getBoundingClientRect(); return clamp((innerHeight * 0.82 - r.top) / (innerHeight * 0.82 + Math.max(0, r.height - innerHeight))); };
+  /* ---- Growth plays by itself, once the scene is properly on screen ---- */
+  let g = 0, last = 0, near = false, running = false;
   function frame(now) {
     running = false;
     if (!near) return;
     if (reduced.matches) { g = 1; draw(1, 0); return; }
-    const to = target();
-    g += (to - g) * 0.07;
+    const box = section.getBoundingClientRect();
+    if (box.top < innerHeight * 0.45 && box.bottom > innerHeight * 0.4) g = Math.min(1, g + Math.min(100, now - last) / 1000 / SECONDS);
+    last = now;
     draw(g, now / 1000);
     if (!document.hidden) { running = true; requestAnimationFrame(frame); }
   }
@@ -209,7 +242,6 @@
     if (near && !w) size();
     if (near) wake();
   }, { rootMargin: '30% 0px' }).observe(section);
-  addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => { if (w && canvas.clientWidth !== w) { size(); wake(); } });
   document.addEventListener('visibilitychange', wake);
   reduced.addEventListener('change', wake);
