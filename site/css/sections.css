@@ -274,6 +274,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .planner__log .health__row .visually-hidden { display: inline; }
 .planner__log > li::after { content: none !important; }
 .planner__log > li:has(.health__list):not([data-done])::before { content: "›"; }
+.health__say { margin-bottom: var(--space-6); font-size: var(--text-lg); line-height: 1.6; }
 .health__title { font-size: var(--text-lg); }
 .health__title + .planner__steps { margin-top: var(--space-4); }
 
@@ -408,15 +409,29 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .today { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .today h3 { font-size: var(--text-h3); }
 
-/* ---------- Ask us (js/ask.js) ---------- */
-html:not(.js) #ask { display: none; }
-.ask { display: grid; gap: var(--space-5) var(--space-8); align-items: start; }
-.ask .section-head { margin-bottom: 0; }
-@media (min-width: 56em) { .ask { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+/* ---------- What happens when people can't find you: fact, source, our fix ---------- */
+.struggles { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.struggle { display: grid; gap: var(--space-2) var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--line); }
+.struggle__who { color: var(--sand); font-weight: 600; }
+.struggle__fact strong { display: block; font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 400; line-height: 1.1; }
+.struggle__fact span { display: block; max-width: 34ch; margin-top: var(--space-2); font-size: var(--text-lg); }
+.struggle__source a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-muted); font-size: var(--text-sm); }
+.struggle__fix { padding-left: var(--space-4); border-left: 2px solid var(--leaf); }
+.struggle__fix h3 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; color: var(--ink-green); }
+.struggle__go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+@media (min-width: 56em) {
+  .struggle { grid-template: "who fact fix" auto "who source fix" 1fr / minmax(0, 2fr) minmax(0, 6fr) minmax(0, 4fr); }
+  .struggle__who { grid-area: who; padding-top: 0.9rem; }
+  .struggle__fact { grid-area: fact; }
+  .struggle__source { grid-area: source; }
+  .struggle__fix { grid-area: fix; align-self: center; }
+}
+
+/* ---------- Questions about the website check (js/health.js) ---------- */
 .chip-btn { min-height: 44px; padding: var(--space-2) var(--space-4); background: transparent; border: 1px solid var(--line-strong); border-radius: 22px; font-size: 0.95rem; text-align: left; transition: background-color var(--dur-fast), color var(--dur-fast); }
 .chip-btn:hover { border-color: var(--ink); }
 .chip-btn[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--forest-deep); }
-.ask__form { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
+.ask__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-5); }
 .ask__form[hidden] { display: none; }
 .ask__form label { font-weight: 600; }
 .ask__form textarea, .own-words textarea { padding: 0.7rem 0.9rem; background: var(--night-deep); border: 1px solid var(--line-strong); border-radius: var(--radius-s); font-size: 1rem; }

@@ -1,4 +1,4 @@
-/* VanaThar Digital: shared link to the AI (api/ask.php) for js/planner.js and js/ask.js.
+/* VanaThar Digital: shared link to the AI (api/ask.php) for js/planner.js and js/health.js.
    ready: resolves true when the server has a key. send(data): never throws, {} on any failure.
    mic(box): turns on the Speak button inside box; the words go into its textarea. */
 window.vanaAI = (() => {

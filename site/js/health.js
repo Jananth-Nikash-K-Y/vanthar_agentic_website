@@ -1,4 +1,5 @@
 /* VanaThar Digital: website health check.
+   With an AI key (api/ask.php) the results are also explained in plain words, and people can ask about them.
    Sends the typed address to api/check.php, which opens the site and returns findings. All text is shown as plain text. */
 (() => {
   const form = document.querySelector('[data-health]');
@@ -25,7 +26,48 @@
     if (text) input.focus();
   };
 
-  function show({ site, checks }) {
+  /* The AI part: explains this result, then answers questions about it. Without a key none of it shows. */
+  const ask = box.querySelector('[data-ask]'), answer = box.querySelector('[data-answer]');
+  const lang = document.documentElement.lang.slice(0, 2);
+  let report = null; // the result on screen
+  const about = (question) => window.vanaAI.send({ lang, question, report });
+
+  async function explain() {
+    const mine = report;
+    ask.hidden = answer.hidden = true;
+    if (!await window.vanaAI.ready || mine !== report) return;
+    const say = el('p', t('Reading your result'), 'health__say');
+    say.setAttribute('role', 'status');
+    result.prepend(say);
+    const { answer: text } = await about('');
+    if (mine !== report) return;
+    if (text) say.textContent = text; else say.remove();
+    ask.hidden = false;
+  }
+
+  window.vanaAI.ready.then((on) => on && window.vanaAI.mic(ask));
+  const own = ask.elements.question, send = ask.querySelector('[type="submit"]');
+  for (const q of ['What should I do first?', 'Can I fix this myself?', 'How does this help my business?']) {
+    const b = el('button', t(q), 'chip-btn');
+    b.type = 'button';
+    b.addEventListener('click', () => { own.value = t(q); ask.requestSubmit(); });
+    ask.querySelector('[data-ask-chips]').append(b);
+  }
+  ask.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const question = own.value.trim(), mine = report;
+    if (!question || send.disabled) return;
+    send.disabled = true;
+    answer.hidden = false;
+    answer.textContent = t('One moment');
+    const { answer: text } = await about(question);
+    send.disabled = false;
+    if (mine !== report) return;
+    answer.replaceChildren(el('h3', question), el('p', text || t('We can\'t answer that here right now. Please ask us on WhatsApp.')));
+  });
+
+  function show({ site, checks, page }) {
+    report = { site, page, checks: checks.map((c) => ({ ok: c.ok, text: c.text })) };
     const judged = checks.filter((c) => c.ok !== null);
     const fixes = checks.filter((c) => c.ok === false).sort((a, b) => b.weight - a.weight);
 
@@ -71,6 +113,7 @@
     log.replaceChildren();
     result.replaceChildren(...parts);
     box.dataset.state = 'done';
+    explain();
     status.textContent = `${site}: ${t(`${judged.filter((c) => c.ok).length} of ${judged.length} good`)}`;
   }
 
@@ -86,6 +129,8 @@
     box.dataset.state = 'thinking';
     status.textContent = t('One moment');
     result.replaceChildren();
+    report = null;
+    ask.hidden = answer.hidden = true;
     log.replaceChildren(el('li', url));
     toResult();
     try {

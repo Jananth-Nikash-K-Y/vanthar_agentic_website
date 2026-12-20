@@ -1,6 +1,7 @@
 <?php
 /* VanaThar Digital: website health check.
-   POST {"url": "example.com"} → opens that public home page once, reads it, and returns plain findings as JSON.
+   POST {"url": "example.com"} → opens that public home page once, reads it, and returns plain findings as JSON,
+   with a short piece of its text ("page").
    Nothing about the website is stored. A scrambled visitor address is kept only to limit how often the check runs.
 
    Safety: this fetches addresses typed by strangers, so every request (redirects too) goes through fetch(),
@@ -214,6 +215,15 @@ function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): a
     return $c;
 }
 
+/* A short piece of the page's own words, so the AI (ask.php) can tell what the business is. */
+function gist(string $html): string {
+    $doc = new DOMDocument();
+    @$doc->loadHTML((preg_match('//u', $html) ? '<?xml encoding="utf-8">' : '') . $html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+    $words = '';
+    foreach ((new DOMXPath($doc))->query('//title//text() | //meta[@name="description"]/@content | //body//text()[not(ancestor::script or ancestor::style or ancestor::noscript)]') as $t) $words .= ' ' . $t->nodeValue;
+    return mb_substr(trim(preg_replace('/\s+/u', ' ', $words) ?? ''), 0, 900);
+}
+
 /* ---------- Request ---------- */
 
 if (defined('CHECK_TEST')) return; // tools/test_check.php loads the functions only
@@ -256,7 +266,7 @@ try {
         try_fetch("$root/robots.txt"),
         try_fetch("$root/sitemap.xml"),
     );
-    reply(200, ['site' => $page['host'], 'checks' => $checks]);
+    reply(200, ['site' => $page['host'], 'checks' => $checks, 'page' => gist($page['body'])]);
 } catch (Stop $e) {
     reply(...[$say[$e->getMessage()][0], ['error' => $say[$e->getMessage()][1]]]);
 }

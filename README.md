@@ -22,10 +22,11 @@ The website health check needs PHP 8.1 or newer with curl and dom. To try it, ru
 | `site/js/story.js` | Home film (scroll, crossfade, playback) |
 | `site/js/planner.js`, `site/api/ask.php` | The "3 steps" helper: built-in steps, and the Groq part (own words, voice) |
 | `site/js/i18n.js`, `site/lang/*.json` | Language switch, Tamil and Hindi texts |
-| `site/js/health.js`, `site/api/check.php` | Website health check: the form and results, and the server part that opens the site. Limits are at the top of `check.php`. |
+| `site/js/health.js`, `site/api/check.php` | Website health check: the form and results, the AI explanation (when there is a key), and the server part that opens the site. Limits are at the top of `check.php`. |
 | `site/js/contact.js` | Contact form. Opens WhatsApp with the message typed in; nothing is stored |
 | `site/js/grove.js` | The drawn desert that grows into a forest at the end |
-| `site/js/ai.js`, `site/js/ask.js` | Link to the AI (`api/ask.php`) and the "Ask us anything" questions |
+| `site/js/ai.js` | Link to the AI (`api/ask.php`) and the microphone |
+| `site/js/process.js` | "How we work": pick a business and tap through the steps |
 | `site/login.html`, `site/report.html` | Demo client login and report. Sample data in `js/report-data.js`. The login is checked in the browser only and protects nothing; real clients need a server login |
 | `site/js/main.js` | Reveal, footer year |
 | `site/assets/video/` | Film clips (`-4k` for large screens on fast connections, `-2k` for other wide screens, `-tall` for upright phones) and their stills. `.av1.mp4` files are the smaller versions for newer devices |

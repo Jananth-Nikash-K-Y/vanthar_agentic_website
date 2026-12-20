@@ -45,7 +45,7 @@
     root.classList.add('lang-wait'); // hides the page for a moment so English doesn't flash first
     const reveal = () => root.classList.remove('lang-wait');
     setTimeout(reveal, 2000);
-    Promise.all([fetch(`${base}lang/${lang}.json?v=17`).then((r) => r.json()), ready]).then(([d]) => {
+    Promise.all([fetch(`${base}lang/${lang}.json?v=19`).then((r) => r.json()), ready]).then(([d]) => {
       dict = d;
       translate(document.body);
       const english = document.querySelector('[data-english-only]');
