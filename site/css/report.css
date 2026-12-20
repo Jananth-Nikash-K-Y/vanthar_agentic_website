@@ -99,3 +99,9 @@ thead th { color: var(--ink-muted); }
   .site-header__inner:has([data-logout]) .lang-pick { margin-right: 0; }
   [data-logout] { min-height: 44px; padding: 0 var(--space-3); font-size: var(--text-sm); }
 }
+
+/* The AI summary, shown only when the server has a key */
+.report__ai { display: grid; gap: var(--space-3); justify-items: start; }
+.report__ai[hidden] { display: none; }
+.report__ai [data-ai-text] { max-width: 62ch; padding-left: var(--space-4); border-left: 2px solid var(--leaf); line-height: 1.6; }
+.report__ai .hint { color: var(--ink-muted); font-size: var(--text-sm); }

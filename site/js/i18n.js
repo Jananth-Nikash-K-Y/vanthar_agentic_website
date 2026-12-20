@@ -27,7 +27,7 @@
       if (key && dict[key]) node.nodeValue = node.nodeValue.replace(/\S[\s\S]*\S|\S/, () => dict[key]);
       return;
     }
-    if (node.nodeType !== 1 || node.matches('script, style, svg, video, [data-english-only], [data-lang-pick]')) return;
+    if (node.nodeType !== 1 || node.matches('script, style, svg, video, [data-lang-pick]')) return;
     for (const name of ['placeholder', 'aria-label', 'alt']) {
       const key = node.getAttribute(name);
       if (key && dict[key]) node.setAttribute(name, dict[key]);
@@ -45,15 +45,9 @@
     root.classList.add('lang-wait'); // hides the page for a moment so English doesn't flash first
     const reveal = () => root.classList.remove('lang-wait');
     setTimeout(reveal, 2000);
-    Promise.all([fetch(`${base}lang/${lang}.json?v=21`).then((r) => r.json()), ready]).then(([d]) => {
+    Promise.all([fetch(`${base}lang/${lang}.json?v=22`).then((r) => r.json()), ready]).then(([d]) => {
       dict = d;
       translate(document.body);
-      const english = document.querySelector('[data-english-only]');
-      if (english) {
-        const note = Object.assign(document.createElement('p'), { className: 'container lang-note', textContent: window.t('This page is in English for now.') });
-        note.lang = lang;
-        english.prepend(note);
-      }
       dispatchEvent(new Event('translated')); // scripts with changing text write it again
       dispatchEvent(new Event('resize')); // text lengths changed: the film measures itself again
     }).catch(() => { root.lang = 'en-IN'; }).finally(reveal);

@@ -18,18 +18,18 @@
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-serif-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=21">
-  <link rel="stylesheet" href="css/base.css?v=21">
-  <link rel="stylesheet" href="css/sections.css?v=21">
+  <link rel="stylesheet" href="css/tokens.css?v=22">
+  <link rel="stylesheet" href="css/base.css?v=22">
+  <link rel="stylesheet" href="css/sections.css?v=22">
   <script>document.documentElement.classList.add('js')</script>
-  <script src="js/i18n.js?v=21"></script>
-  <script src="js/main.js?v=21" defer></script>
-  <script src="js/ai.js?v=21" defer></script>
-  <script src="js/story.js?v=21" defer></script>
-  <script src="js/health.js?v=21" defer></script>
-  <script src="js/planner.js?v=21" defer></script>
-  <script src="js/process.js?v=21" defer></script>
-  <script src="js/grove.js?v=21" defer></script>
+  <script src="js/i18n.js?v=22"></script>
+  <script src="js/main.js?v=22" defer></script>
+  <script src="js/ai.js?v=22" defer></script>
+  <script src="js/story.js?v=22" defer></script>
+  <script src="js/health.js?v=22" defer></script>
+  <script src="js/planner.js?v=22" defer></script>
+  <script src="js/process.js?v=22" defer></script>
+  <script src="js/grove.js?v=22" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -388,6 +388,33 @@
       </div>
     </section>
 
+    <!-- ===== What our AI does on this website, each one ready to try ===== -->
+    <section class="section section--raised" id="ai" aria-labelledby="ai-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="ai-title">How we use <em>AI</em> to help people find you</h2>
+          <p class="lead">Try each one here. It's free.</p>
+        </div>
+        <div class="today">
+          <article class="principle reveal">
+            <h3>It checks your website</h3>
+            <p>AI explains what stops people from finding you, and what to fix first.</p>
+            <p><a class="btn btn--secondary" href="#health">Check my website</a></p>
+          </article>
+          <article class="principle reveal" style="--delay: 80ms">
+            <h3>It plans your first steps</h3>
+            <p>Type or speak about your place. AI writes 3 steps for you.</p>
+            <p><a class="btn btn--secondary" href="#planner">Get my 3 steps</a></p>
+          </article>
+          <article class="principle reveal" style="--delay: 160ms">
+            <h3>It explains your report</h3>
+            <p>AI turns visitor numbers into plain words and one next step.</p>
+            <p><a class="btn btn--secondary" href="login">See the demo report</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Closing: a drawn desert grows into a forest as you scroll (js/grove.js) ===== -->
     <section class="closing" data-grove aria-labelledby="closing-title">
       <div class="container closing__copy reveal">
@@ -417,12 +444,13 @@
         <div class="site-footer__us">
           <img class="site-footer__logo" src="assets/logo/vanathar-logo-light.webp" width="480" height="487" loading="lazy" decoding="async" alt="VanaThar logo: Digital Growth From Desert to Green">
           <p><a href="https://wa.me/919629866755" target="_blank" rel="noopener" data-wa>WhatsApp: +91 96298 66755</a></p>
+          <p><a href="mailto:grow@vanathar.com">grow@vanathar.com</a></p>
           <p class="muted">From Kashmir to Kanyakumari, we help India grow.</p>
         </div>
       </div>
       <div class="site-footer__base">
         <p>© <span data-year>2026</span> VanaThar Digital</p>
-        <p><a href="privacy">Privacy</a></p>
+        <p class="site-footer__links"><a href="blog">Blog</a> <a href="privacy">Privacy</a></p>
       </div>
     </div>
   </footer>

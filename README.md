@@ -15,7 +15,8 @@ Plain HTML, CSS and JavaScript, plus four small PHP files on the server. No buil
 - **[Sample website](https://vanathar.com/sample):** pick a school, clinic, jeweller or shop, type a name, and tap six tips. The business is made up.
 - **[Login](https://vanathar.com/login) and demo report:** a garden of visits, real public visitor numbers, a live speed test and three next steps. Made-up parts are marked "Sample". Real client logins are not built yet.
 - **Contact:** opens WhatsApp with the message already typed.
-- **Languages:** English, Tamil and Hindi on the home, contact, login, sample and report pages. The other pages are in English for now.
+- **Languages:** English, Tamil and Hindi on every page.
+- **[Blog](https://vanathar.com/blog):** three short guides on Google Maps, photos and first-page words.
 - **For everyone:** works from 320 px wide and with a keyboard, and stays still for people who turn motion off.
 
 ## Smart and agentic parts
@@ -29,6 +30,7 @@ Each one does a small job for the visitor. The visitor always starts it, and not
 | **Ask about my result** | Answers typed or spoken questions about that result, in the visitor's language | Yes |
 | **3-step helper** | Turns a business type, a need and the visitor's own words into three first steps | Yes, with built-in steps as the backup |
 | **Speak button** | Turns speech into text, for the visitor to check before sending. It never talks back | Yes |
+| **Explain the report** | Turns the demo report's visit numbers into plain words and one next step | Yes |
 | **Demo report** | Gets fresh visitor numbers every few hours, tests the site's speed, and picks next steps from the numbers | No, fixed rules |
 
 **How a website check with AI works**
@@ -101,7 +103,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 
 - Replace every placeholder: `grep -rn 'data-ph' site/`
 - Real client logins, checked on the server
-- Tamil and Hindi: a native reader's check, and the pages still in English
+- Tamil and Hindi: a native reader's check
 - Test on a real iPhone and Android phone
 
 ## Moving to another host

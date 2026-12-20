@@ -1,5 +1,5 @@
 /* The closing scene: a desert at dusk. Once it is on screen, rain crosses from right to left,
-   a river runs through and a dense forest grows behind the rain. It plays once, at its own slow pace (SECONDS).
+   a river runs through and a dense forest grows behind the rain. It plays once, at its own pace (SECONDS).
    Everything is drawn on a canvas; there are no image files. Reduced motion: the grown forest, as a still. */
 (() => {
   const section = document.querySelector('[data-grove]');
@@ -7,7 +7,7 @@
   const canvas = section.querySelector('canvas');
   const c = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const SECONDS = 14; // how long the desert takes to become a forest
+  const SECONDS = 9; // how long the desert takes to become a forest
   const SPREAD = 1.35; // the change crosses the screen as a soft edge, not a hard line
   const TAU = Math.PI * 2;
   const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -75,7 +75,7 @@
         const tall = (56 + 400 * z) * unit * (0.78 + rnd() * 0.45);
         const gap = Math.abs(x - riverX(z)) - riverW(z) / 2;
         if (gap < tall * (tone === 2 ? 0.42 : 0.3)) continue; // keep the river open
-        plants.push({ x, z, tall, tone, shape: Math.floor(rnd() * 5), flip: rnd() > 0.5 ? 1 : -1, born: arrives(x) + 0.05 + rnd() * 0.06, sway: rnd() * TAU });
+        plants.push({ x, z, tall, tone, shape: Math.floor(rnd() * 5), flip: rnd() > 0.5 ? 1 : -1, born: arrives(x) + 0.02 + rnd() * 0.06, sway: rnd() * TAU });
       }
     }
     blades = Array.from({ length: Math.round(w / 5) }, () => ({ x: rnd() * w, y: h - rnd() * rnd() * h * 0.2, len: 8 + rnd() * 20, lean: (rnd() - 0.5) * 9, born: 0 }));
@@ -145,7 +145,7 @@
       c.drawImage(blend, 0, 0, w, h);
     }
     // the river runs from the hills to the front
-    const reach = smooth(0.2, 0.8, g);
+    const reach = smooth(0.45, 0.9, g); // only once the green has crossed it
     if (reach > 0) {
       const steps = 46, L = [], R = [];
       for (let i = 0; i <= steps; i++) {
@@ -153,7 +153,7 @@
         L.push([riverX(z) - half + wob, ground(z) + 3]); R.push([riverX(z) + half + wob, ground(z) + 3]);
       }
       const water = c.createLinearGradient(0, horizon, 0, h);
-      water.addColorStop(0, css(mix([232, 190, 130], [120, 150, 132], green))); water.addColorStop(0.2, css(mix([196, 156, 108], [96, 136, 126], green))); water.addColorStop(0.6, css(mix([96, 110, 108], [54, 96, 98], green))); water.addColorStop(1, 'rgb(14 34 38)');
+      water.addColorStop(0, css([120, 150, 132])); water.addColorStop(0.2, css([96, 136, 126])); water.addColorStop(0.6, css([54, 96, 98])); water.addColorStop(1, 'rgb(14 34 38)');
       c.fillStyle = water;
       c.beginPath(); L.forEach(([x, y]) => c.lineTo(x, y)); R.reverse().forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill();
       c.save(); c.clip();

@@ -239,8 +239,6 @@ body:has(.site-nav) { padding-bottom: 6rem; background: linear-gradient(var(--ni
 }
 .lang-pick a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.45em; }
 .lang-pick a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--sand); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
-.lang-note { padding-block: calc(var(--header-h) + var(--space-3)) 0; color: var(--ink-muted); }
-.lang-note + .page-hero { margin-top: 0; padding-top: var(--space-7); }
 /* Tamil and Hindi use the phone's own letters, which are wider and taller than Latin ones */
 :is(h1, h2, h3, p, b, strong, .btn):is(:lang(ta), :lang(hi)) { letter-spacing: 0; line-height: 1.45; overflow-wrap: break-word; }
 :is(h1, h2, h3):is(:lang(ta), :lang(hi)) { line-height: 1.3; }
@@ -280,8 +278,9 @@ em:is(:lang(ta), :lang(hi)) { font-style: normal; }
 .needs a:hover { padding-left: var(--space-3); }
 .needs a:hover::after { transform: translateX(6px); }
 @media (min-width: 60em) { .site-footer__grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-9); } .site-footer__us { align-self: end; } }
-.site-footer [data-wa] { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site-footer :is([data-wa], [href^="mailto:"]) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .site-footer__base {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -292,6 +291,7 @@ em:is(:lang(ta), :lang(hi)) { font-style: normal; }
   color: var(--ink-muted);
 }
 .site-footer__base a { color: var(--ink-muted); }
+.site-footer__links a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-left: var(--space-4); }
 
 /* ---------- Draft placeholders ----------
    Anything not yet confirmed by the owner carries data-ph="what is needed".

@@ -66,6 +66,19 @@
     p.replaceChildren(mark, ` ${t(c === 0 ? `Same as the ${word} before` : `${Math.abs(c)}% ${c > 0 ? 'more' : 'fewer'} than the ${word} before`)}`);
   }
 
+  /* The AI explains the numbers on screen, only when asked. Only real numbers are sent, never the sample ones */
+  const aiText = $('[data-ai-text]'), aiAsk = $('[data-ai-ask]');
+  window.vanaAI.ready.then((on) => { $('[data-ai]').hidden = !on; });
+  aiAsk.addEventListener('click', async () => {
+    const mine = current, before = at > 0 ? facts(list()[at - 1]).visits : null;
+    aiAsk.disabled = true;
+    aiText.hidden = false;
+    aiText.textContent = t('One moment');
+    const { answer } = await window.vanaAI.send({ lang: document.documentElement.lang.slice(0, 2), visits: { period: isWeek() ? 'week' : 'month', total: mine.visits, before, phone: mine.phone, busy: busiest() } });
+    aiAsk.disabled = false;
+    if (mine === current) aiText.textContent = answer || t('We can\'t answer that here right now. Please ask us on WhatsApp.');
+  });
+
   let current;
   function show() {
     const all = list(), word = isWeek() ? 'week' : 'month';
@@ -78,16 +91,22 @@
     const c = b ? change(f.visits, b.visits) : 0, share = Math.round(f.phone / f.visits * 10);
     $('[data-say]').textContent = `${!b ? '' : `${t(c === 0 ? `Visits stayed the same as the ${word} before.` : `Visits went ${c > 0 ? 'up' : 'down'} ${Math.abs(c)}% from the ${word} before.`)} `}${t(`About ${share} in 10 came from a phone.`)}`;
     advice(c, share);
+    aiText.hidden = true; // it was about other numbers
     for (const key of ['pages', 'sources']) bars(key, f.visits, at);
     table(f.d);
     chart();
   }
 
+  /* The busiest weekday of all the days together: one week is too short to find it. 0 is Sunday */
+  const busiest = () => {
+    const by = Array(7).fill(0);
+    days.forEach((x) => { by[new Date(first + x.i * DAY).getUTCDay()] += x.phone + x.computer; });
+    return by.indexOf(Math.max(...by));
+  };
+
   /* Three plain tips, worked out from the numbers on screen */
   function advice(c, share) {
-    const by = Array(7).fill(0); // all the days together: one week is too short to find the busy day
-    days.forEach((x) => { by[new Date(first + x.i * DAY).getUTCDay()] += x.phone + x.computer; });
-    const busy = by.indexOf(Math.max(...by)), day = new Date(Date.UTC(2026, 1, 1 + busy)).toLocaleDateString(`${document.documentElement.lang.slice(0, 2)}-IN`, { weekday: 'long', timeZone: 'UTC' }); // 1 February 2026 is a Sunday
+    const busy = busiest(), day = new Date(Date.UTC(2026, 1, 1 + busy)).toLocaleDateString(`${document.documentElement.lang.slice(0, 2)}-IN`, { weekday: 'long', timeZone: 'UTC' }); // 1 February 2026 is a Sunday
     const tips = [
       [`${t('Busiest day')}: ${day}`, t('Share your news the evening before.')],
       [t(`${share} in 10 use a phone`), t('Look at your page on a phone first.')],

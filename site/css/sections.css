@@ -408,6 +408,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 /* ---------- How people find a place today ---------- */
 .today { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .today h3 { font-size: var(--text-h3); }
+.today .btn { margin-top: var(--space-4); }
 
 /* ---------- What happens when people can't find you: fact, source, our fix ---------- */
 .struggles { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
@@ -531,7 +532,8 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .prose { max-width: 44rem; }
 .prose h2 { font-size: 1.6rem; margin-block: var(--space-7) var(--space-3); }
 .prose p + p, .prose ul { margin-top: var(--space-3); }
-.prose ul { padding-left: 1.2em; }
+.prose :is(ul, ol) { padding-left: 1.4em; }
+.prose ol { display: grid; gap: var(--space-2); margin-block: var(--space-4); }
 .draft-banner {
   padding: var(--space-4) var(--space-5);
   border: 1px dashed rgb(252 168 0 / 0.55);
