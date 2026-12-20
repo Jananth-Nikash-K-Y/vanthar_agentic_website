@@ -98,6 +98,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | R1.1 | 19 December 2026 | WhatsApp, 3-step helper, website check, Tamil and Hindi, shorter home page, 2K film |
 | R1.2 | 19 December 2026 | Redesign: bottom bar, real stream in the film, filling glasses, growing forest, demo login and report, clean page addresses |
 | R1.3 | 20 December 2026 | 4K film, slower right-to-left forest, tappable steps, real problems with sources, AI switched on in the website check and helper, sample website, new login page, report with real visitor numbers |
+| R1.3.1 | 20 December 2026 | Faster closing forest, AI section on the home page, AI summary in the demo report, blog, every page in Tamil and Hindi, email, videos kept for 7 days |
 
 ## Still to do
 
