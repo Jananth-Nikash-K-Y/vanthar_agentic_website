@@ -121,7 +121,9 @@ function visits_text(mixed $v): ?string {
     if ($before !== null && (!is_int($before) || $before < 1 || $before > 1e7)) return null;
     $day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][$busy];
     $trend = $before === null ? 'no earlier one to compare' : ($total === $before ? 'the same as' : ($total > $before ? 'more than' : 'fewer than')) . " the {$v['period']} before, which had $before";
-    return "Visits this {$v['period']}: $total ($trend). From a phone: about " . round($phone / $total * 10) . " in 10. Busiest day of the week: $day.";
+    $share = $phone / $total;
+    $phones = $share > 0.55 ? 'more than half' : ($share < 0.45 ? 'fewer than half' : 'about half'); // in words: the AI flipped "6 in 10" in Tamil and Hindi
+    return "Visits this {$v['period']}: $total ($trend). From a phone: $phones. Busiest day of the week: $day.";
 }
 
 function explain_visits(string $lang, string $visits): ?string {
