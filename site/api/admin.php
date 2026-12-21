@@ -7,7 +7,7 @@
    Every answer after a change holds the new lists; "add" and "password" also give the new password, once.
 
    THE ONE OWNER LOGIN: a file called admin.key one folder ABOVE the website folder, next to groq.key.
-   Line 1 is the ID, line 2 is the password (12 letters or more). At the first login the password is scrambled,
+   Line 1 is the ID, line 2 is the password (6 characters or more). At the first login the password is scrambled,
    so nobody can read it later. To change either, write both lines again. */
 declare(strict_types=1);
 require __DIR__ . '/common.php';
@@ -32,7 +32,7 @@ try {
     $in = $post && !$file ? json_decode((string) file_get_contents('php://input', length: 200000), true) : [];
     $get = fn(string $k): string => is_array($in) && is_string($in[$k] ?? null) ? $in[$k] : '';
     [$owner, $key] = array_map('trim', preg_split('/\R/', trim((string) @file_get_contents(admin_file()), " \t\r\n\u{FEFF}"), 2)) + ['', ''];
-    if ($owner === '' || strlen($key) < 12) reply(503, ['error' => 'The owner login isn\'t set up yet. It needs an ID and a password of 12 letters or more.']);
+    if ($owner === '' || strlen($key) < 6) reply(503, ['error' => 'The owner login isn\'t set up yet. It needs an ID and a password of 6 characters or more.']);
 
     if ($get('do') === 'login') {
         if (!allow_visitor('admin', 5, 100, 900)) reply(429, ['error' => 'Too many tries. Please wait 15 minutes.']);

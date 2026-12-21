@@ -61,7 +61,7 @@ Files are kept in `vanathar-files/`, next to `vanathar.db`: `r<report id>.pdf` f
 
 `/admin` (`site/admin.html`) has one owner login for VanaThar, kept in a file called `admin.key` in the same place as `vanathar.db`. It logs out after an hour without use.
 
-1. The owner makes `admin.key` with two lines: the ID, then a password of 12 letters or more. Nobody else should see it.
+1. The owner makes `admin.key` with two lines: the ID, then a password of 6 characters or more. Nobody else should see it.
 2. At the first login the server scrambles the password.
 3. To change the ID or password, write both lines again. Every open admin session ends.
 
