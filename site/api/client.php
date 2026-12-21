@@ -1,6 +1,7 @@
 <?php
 /* VanaThar Digital: client login and the client's own numbers.
-   GET                       → {"name", "start", "phone": [...], "computer": [...], "enquiries": [...]}, or 401 when not logged in
+   GET                       → {"name", "start", "phone": [...], "computer": [...], "enquiries": [...], "reports": [...]}, or 401 when not logged in
+   GET ?pdf=<report>         → that monthly report's PDF, only for the client it belongs to
    POST {"login","password"} → {"ok": true}, or 401
    POST {"logout": true}     → {"ok": true}
    Clients are added on the admin page (admin.php) or with tools/client.php; nobody can sign up here. */
@@ -18,7 +19,19 @@ try {
         $c = run('SELECT id, name, pass_hash FROM clients WHERE id = ? AND active = 1', [$_SESSION['client'] ?? 0])->fetch();
         // a new password or a switched-off login ends every open session
         if (!$c || !hash_equals($_SESSION['key'] ?? '', hash('sha256', $c['pass_hash']))) { log_out(); reply(401, ['error' => 'Please log in.']); }
-        reply(200, ['name' => $c['name']] + client_days($c['id']));
+        if (isset($_GET['pdf'])) {
+            $r = run('SELECT id, month FROM reports WHERE id = ? AND client_id = ?', [(int) $_GET['pdf'], $c['id']])->fetch();
+            $pdf = $r ? stored("r$r[id].pdf") : '';
+            if (!$r || !is_file($pdf)) reply(404, ['error' => 'That report isn\'t here.']);
+            session_write_close(); // a long download must not hold up the page
+            while (ob_get_level()) ob_end_clean();
+            header('Content-Type: application/pdf');
+            header('Content-Length: ' . filesize($pdf));
+            header("Content-Disposition: inline; filename=\"report-$r[month].pdf\"");
+            readfile($pdf);
+            exit;
+        }
+        reply(200, ['name' => $c['name']] + client_days($c['id']) + ['reports' => client_reports($c['id'])]);
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !from_our_page()) reply(403, ['error' => 'Use the login page.']);
     $in = json_decode((string) file_get_contents('php://input', length: 2000), true);

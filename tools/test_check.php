@@ -105,9 +105,44 @@ ok(strlen(new_password()) === 19 && new_password() !== new_password(), 'new pass
 $p = add_client('green', ' Green School ');
 ok((find_client('green', $p)['name'] ?? '') === 'Green School' && find_client('green', reset_password('green')) !== null && find_client('green', $p) === null, 'add and new password');
 set_active('green', false);
-ok(client_list()[1] === ['login' => 'green', 'name' => 'Green School', 'active' => false, 'last' => null, 'days' => 0], 'switched off');
+ok(client_list()[1] === ['login' => 'green', 'name' => 'Green School', 'active' => false, 'last' => null, 'days' => 0, 'reports' => []], 'switched off');
 foreach ([['green', 'Again'], ['GREEN', 'Again'], ['a', 'Short'], ['has space', 'X'], ["new\n", 'X'], ['new', '  '], ['new', str_repeat('x', 81)]] as [$a, $b]) { try { add_client($a, $b); ok(false, 'bad client accepted'); } catch (RuntimeException) { ok(true, 'bad client refused'); } }
 foreach (['reset_password', 'client_id'] as $f) { try { $f('nobody'); ok(false, 'unknown client'); } catch (RuntimeException) { ok(true, 'unknown client refused'); } }
+
+/* Monthly reports, PDFs and the blog, with files in a temporary folder. */
+putenv('VANATHAR_FILES=' . $dir = sys_get_temp_dir() . '/vanathar-test-' . getmypid());
+$no = function (callable $f, string $what) { try { $f(); } catch (RuntimeException) { return ok(true, $what); } ok(false, $what); };
+$school = ['name' => 'Green School', 'kind' => 'school', 'views' => '32876', 'spend' => '0', 'next' => 'More videos'];
+save_report('one', '2026-10', [$school, ['name' => 'Green FM', 'kind' => 'other', 'visits' => '5']]);
+$got = client_reports(1)[0];
+ok($got['month'] === '2026-10' && !$got['pdf'] && $got['places'][0]['views'] === 32876 && $got['places'][0]['spend'] === 0 && $got['places'][0]['followers'] === null && count($got['places']) === 2, 'report saved, empty is not 0');
+ok(client_reports(2) === [], 'reports stay with their client');
+foreach ([['month', '2999-01', [$school]], ['month', '2026-13', [$school]], ['month', "2026-10\n", [$school]], ['none', '2026-10', []], ['twice', '2026-10', [$school, ['name' => 'GREEN school'] + $school]],
+    ['kind', '2026-10', [['kind' => 'bank'] + $school]], ['number', '2026-10', [['views' => '-5'] + $school]], ['number', '2026-10', [['views' => '1.5'] + $school]], ['empty', '2026-10', [['name' => 'X', 'kind' => 'shop']]],
+    ['name', '2026-10', [['name' => ' '] + $school]], ['odd', '2026-10', ['x']], ['long', '2026-10', [['next' => str_repeat('x', 301)] + $school]]] as [$what, $m, $places]) $no(fn() => save_report('one', $m, $places), "bad report refused: $what");
+ok(client_reports(1) == [$got], 'a bad report changes nothing');
+$no(fn() => add_pdf_piece('one', '2026-10', 0, 'GIF89a', true), 'not a PDF');
+$no(fn() => add_pdf_piece('one', '2026-09', 0, '%PDF-1', true), 'PDF without a report');
+add_pdf_piece('one', '2026-10', 0, '%PDF-', false);
+ok(!client_reports(1)[0]['pdf'], 'half a PDF is not shown');
+$no(fn() => add_pdf_piece('one', '2026-10', 9, 'x', true), 'a missing piece');
+add_pdf_piece('one', '2026-10', 5, '1.7', true);
+ok(client_reports(1)[0]['pdf'] && file_get_contents(stored("r$got[id].pdf")) === '%PDF-1.7', 'PDF put together');
+save_report('one', '2026-10', [$school]);
+ok(client_reports(1)[0]['pdf'] && count(client_reports(1)[0]['places']) === 1, 'changing the numbers keeps the PDF');
+delete_report('one', '2026-10');
+ok(client_reports(1) === [] && glob("$dir/*") === [], 'report and PDF deleted');
+$a = save_post(0, 'Diwali: 5 tips!', 'Hello', '2026-10-01');
+$b = save_post(0, 'Diwali 5 tips', 'Again', '2026-10-02');
+$c = save_post(0, 'தீபாவளி', 'Tamil title', '2026-10-03');
+ok(array_column(post_list(), 'slug') === ['2026-10-03', 'diwali-5-tips-2', 'diwali-5-tips'], 'web addresses, newest first');
+save_post($a, 'New title', 'Changed', '2026-10-01');
+ok(post_list()[2]['slug'] === 'diwali-5-tips' && post_list()[2]['title'] === 'New title', 'a change keeps the address');
+foreach ([[0, '', 'x', '2026-10-01'], [0, 'x', ' ', '2026-10-01'], [0, 'x', 'x', '2026-02-30'], [99, 'x', 'x', '2026-10-01'], [0, str_repeat('x', 121), 'x', '2026-10-01']] as $bad) $no(fn() => save_post(...$bad), 'bad post refused');
+$no(fn() => save_photo($a, '<?php echo 1;'), 'not a photo');
+delete_post($b);
+ok(count(post_list()) === 2, 'post deleted');
+rmdir($dir);
 
 /* Questions about a report: the facts are worked out here, and made-up numbers are refused. */
 $d = array_map(fn($i) => ["2026-12-" . (14 + $i), 10 + $i, 5], range(0, 6));

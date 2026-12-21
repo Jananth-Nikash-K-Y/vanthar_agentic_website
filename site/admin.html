@@ -12,11 +12,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=23">
-  <link rel="stylesheet" href="css/base.css?v=23">
-  <link rel="stylesheet" href="css/sections.css?v=23">
-  <link rel="stylesheet" href="css/report.css?v=23">
-  <script src="js/admin.js?v=23" defer></script>
+  <link rel="stylesheet" href="css/tokens.css?v=24">
+  <link rel="stylesheet" href="css/base.css?v=24">
+  <link rel="stylesheet" href="css/sections.css?v=24">
+  <link rel="stylesheet" href="css/report.css?v=24">
+  <script src="js/admin.js?v=24" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,17 +30,29 @@
     </div>
   </header>
   <main id="main" class="container report admin">
-    <h1>Your clients</h1>
+    <h1>Owner login</h1>
     <noscript><p>This page needs JavaScript.</p></noscript>
     <p class="form-status" role="status" data-note></p>
     <form class="panel form admin__small" data-login action="#" method="post" hidden>
       <div class="field">
-        <label for="password">Admin password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <label for="owner">Owner ID</label>
+        <input id="owner" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" required>
       </div>
       <button class="btn btn--primary" type="submit">Log in</button>
     </form>
     <div class="form" data-inside hidden>
+      <form data-tabs>
+        <fieldset class="chips">
+          <legend class="visually-hidden">What do you want to do?</legend>
+          <label class="chip"><input type="radio" name="tab" value="clients" checked><span>Clients and reports</span></label>
+          <label class="chip"><input type="radio" name="tab" value="blog"><span>Blog</span></label>
+        </fieldset>
+      </form>
+      <div class="form" data-tab="clients">
       <div class="form" data-clients></div>
       <details class="panel" data-add>
         <summary>Add a client</summary>
@@ -56,11 +68,55 @@
           <button class="btn btn--primary" type="submit">Add client</button>
         </form>
       </details>
+      </div>
+      <div class="form" data-tab="blog" hidden>
+        <form class="panel form" data-post action="#" method="post">
+          <h2 data-post-title>New post</h2>
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" name="title" maxlength="120" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="body">Your post</label>
+            <textarea id="body" name="body" rows="10" maxlength="20000" aria-describedby="body-help" required></textarea>
+            <p class="hint" id="body-help">Leave an empty line between paragraphs. Start a line with "- " for a list, or "# " for a heading.</p>
+          </div>
+          <div class="admin__row">
+            <label>Day<input name="day" type="date" required></label>
+            <label>Photo (optional)<input name="photo" type="file" accept="image/*"></label>
+          </div>
+          <p class="hint">Everyone can read the blog. A post with a later day appears on that day.</p>
+          <div class="admin__more">
+            <button class="btn btn--primary" type="submit">Publish</button>
+            <button class="btn btn--secondary" type="button" data-post-stop hidden>Stop editing</button>
+          </div>
+        </form>
+        <section class="panel" aria-labelledby="posts-title">
+          <h2 id="posts-title">Your posts</h2>
+          <p class="hint" data-no-posts>No posts yet.</p>
+          <ul class="admin__posts" role="list" data-posts></ul>
+        </section>
+      </div>
     </div>
   </main>
   <template data-client>
     <details class="panel">
       <summary><strong data-name></strong> <span class="hint" data-state></span></summary>
+      <form class="form" data-report action="#" method="post">
+        <h2>Monthly report</h2>
+        <div class="admin__row"><label>Month<input name="month" type="month" placeholder="2026-10" pattern="\d{4}-\d\d" required></label></div>
+        <p class="hint" data-report-state></p>
+        <div class="form" data-places></div>
+        <button class="btn btn--secondary" type="button" data-add-place>Add another place</button>
+        <div class="admin__row"><label>Full report, PDF (optional)<input name="pdf" type="file" accept="application/pdf,.pdf"></label></div>
+        <label class="admin__check" data-safe hidden><input name="safe" type="checkbox"> <span>I took out pages with payment receipts, or people's names and phone numbers.</span></label>
+        <div class="admin__more">
+          <button class="btn btn--primary" type="submit">Save and show to client</button>
+          <button class="btn btn--secondary" type="button" data-delete-report hidden>Delete this month</button>
+        </div>
+      </form>
+      <details>
+      <summary>Daily website visits</summary>
       <form class="form" data-day action="#" method="post">
         <div class="admin__row">
           <label>Day<input name="day" type="date" required></label>
@@ -72,11 +128,43 @@
       </form>
       <div class="admin__more">
         <label class="btn btn--secondary admin__file">Add many days from a file<input type="file" accept=".csv,text/csv" data-file></label>
+      </div>
+      <p class="hint">File lines look like this: 2026-12-01,40,22,3 (day, phone, computer, enquiries).</p>
+      </details>
+      <div class="admin__more">
         <button class="btn btn--secondary" type="button" data-password>New password</button>
         <button class="btn btn--secondary" type="button" data-active></button>
       </div>
-      <p class="hint">File lines look like this: 2026-12-01,40,22,3 (day, phone, computer, enquiries).</p>
     </details>
+  </template>
+  <template data-place>
+    <fieldset class="admin__place">
+      <legend data-legend>Place</legend>
+      <div class="admin__row">
+        <label>Name<input name="name" maxlength="80" autocomplete="off" required></label>
+        <label>Kind
+          <select name="kind">
+            <option value="school">School</option>
+            <option value="college">College</option>
+            <option value="clinic">Hospital or clinic</option>
+            <option value="shop">Shop</option>
+            <option value="jeweller">Jeweller</option>
+            <option value="workshop">Workshop</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <div class="admin__row">
+        <label>Views<input name="views" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+        <label>Likes and comments<input name="engagement" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+        <label>Page visits<input name="visits" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+        <label>Followers<input name="followers" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+        <label>Enquiries<input name="enquiries" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+        <label>Ad spend (₹)<input name="spend" type="number" inputmode="numeric" min="0" max="9999999999"></label>
+      </div>
+      <div class="admin__row"><label>What we'll do next (optional)<input name="next" maxlength="300" autocomplete="off"></label></div>
+      <button class="btn btn--secondary" type="button" data-remove>Remove this place</button>
+    </fieldset>
   </template>
 </body>
 </html>

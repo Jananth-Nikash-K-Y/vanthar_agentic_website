@@ -21,9 +21,11 @@
     if (r?.status === 401) return leave();
     mine = r?.ok ? await r.json().catch(() => null) : null;
     if (!mine) { $('[data-empty]').textContent = 'We can\'t open your report right now. Please try again soon.'; return; }
+    if (mine.phone.length < 7 && mine.reports.length) return location.replace('monthly');
     if (mine.phone.length < 7) { $('[data-empty]').textContent = `Welcome, ${mine.name}. Your report opens once we have a full week of numbers.`; return; }
     document.querySelectorAll('[data-demo-only]').forEach((x) => x.remove());
     $('[data-hello]').textContent = `Welcome back, ${mine.name}`;
+    $('[data-monthly]').hidden = !mine.reports.length;
   }
   $('[data-empty]').remove();
   $('main').hidden = false;

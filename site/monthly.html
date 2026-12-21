@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Monthly report · VanaThar Digital</title>
+  <meta name="description" content="Your monthly report from VanaThar Digital.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12100C">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css?v=24">
+  <link rel="stylesheet" href="css/base.css?v=24">
+  <link rel="stylesheet" href="css/sections.css?v=24">
+  <link rel="stylesheet" href="css/report.css?v=24">
+  <script src="js/monthly.js?v=24" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./">
+        <img src="assets/logo/vanathar-mark.webp" width="44" height="40" alt="">
+        <span class="brand__name">VanaThar <span>Digital</span></span>
+      </a>
+      <button class="btn btn--secondary" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+  <main id="main" class="container report" hidden>
+    <div class="report__head">
+      <div>
+        <p class="eyebrow" data-hello>Welcome back</p>
+        <h1 data-month></h1>
+      </div>
+      <label class="month-pick" data-pick hidden>Month <select data-months></select></label>
+    </div>
+    <p class="lead report__say" role="status" data-say></p>
+    <section class="tiles-row" aria-label="All together" data-total></section>
+    <section class="panel" aria-labelledby="compare-title" data-compare hidden>
+      <h2 id="compare-title">Views for each place</h2>
+      <ol class="bars" role="list" data-bars></ol>
+    </section>
+    <div class="client-places" data-places></div>
+    <div class="btn-row">
+      <a class="btn btn--primary" target="_blank" data-pdf hidden>Open the full report (PDF)</a>
+      <a class="btn btn--secondary" href="report" data-daily hidden>See daily website visits</a>
+      <a class="btn btn--secondary" href="https://wa.me/919629866755" target="_blank" rel="noopener">Ask us about this report</a>
+    </div>
+  </main>
+  <p class="container report__empty lead" role="status" data-empty>Opening your report</p>
+  <noscript><p class="container">This page needs JavaScript.</p></noscript>
+</body>
+</html>

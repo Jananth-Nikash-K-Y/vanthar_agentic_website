@@ -1,6 +1,6 @@
 # AGENT.md: the client database
 
-For any AI assistant or person who works on the backend. Read this before touching `site/api/db.php`, `site/api/client.php`, `site/api/admin.php` or `tools/client.php`.
+For any AI assistant or person who works on the backend. Read this before touching `site/api/db.php`, `site/api/client.php`, `site/api/admin.php`, `site/blog.php` or `tools/client.php`.
 
 ## What it is
 
@@ -16,8 +16,9 @@ One SQLite file, `vanathar.db`. There is no database server, framework or packag
 | File | Job |
 |---|---|
 | `site/api/db.php` | Tables and queries |
-| `site/api/client.php` | Login, logout and the client's own numbers |
-| `site/api/admin.php` | The admin page's jobs: clients, passwords and numbers |
+| `site/api/client.php` | Login, logout, and the client's own numbers, monthly reports and PDFs |
+| `site/api/admin.php` | The admin page's jobs: clients, passwords, numbers, monthly reports and blog posts |
+| `site/blog.php` | The public blog: `blog.html` with the posts added |
 | `tools/client.php` | The same jobs in a terminal. Never uploaded into `public_html` |
 
 ## Tables
@@ -41,13 +42,28 @@ One SQLite file, `vanathar.db`. There is no database server, framework or packag
 | `phone`, `computer` | Visits from each |
 | `enquiries` | Calls, messages and forms that day |
 
+**reports**: one row for each client and month (`id`, `client_id`, `month` as `YYYY-MM`)
+
+**places**: one row for each school, shop or other place in a report
+
+| Column | Meaning |
+|---|---|
+| `report_id`, `spot` | The report, and the place's position in it |
+| `name`, `kind` | `kind` is one of `KINDS` in `db.php`; it picks the wording and colour |
+| `views`, `engagement`, `visits`, `followers`, `enquiries`, `spend` | Whole numbers. Empty (`NULL`) means "not typed" and is never shown as 0 |
+| `next` | What we'll do next, in one line |
+
+**posts**: the blog, the same for everyone (`id`, `slug`, `title`, `body`, `day`). A post with a later `day` stays hidden until then.
+
+Files are kept in `vanathar-files/`, next to `vanathar.db`: `r<report id>.pdf` for report PDFs and `p<post id>.jpg` for blog photos. Only PHP hands them out: a PDF only to its own client.
+
 ## Admin page
 
-`/admin` (`site/admin.html`) opens with one password, kept in a file called `admin.key` in the same place as `vanathar.db`.
+`/admin` (`site/admin.html`) has one owner login for VanaThar, kept in a file called `admin.key` in the same place as `vanathar.db`. It logs out after an hour without use.
 
-1. The owner makes `admin.key` and types a password of 12 letters or more in it. Nobody else should see it.
-2. At the first login the server scrambles it.
-3. To change the password, write a new one in the file. Every open admin session ends.
+1. The owner makes `admin.key` with two lines: the ID, then a password of 12 letters or more. Nobody else should see it.
+2. At the first login the server scrambles the password.
+3. To change the ID or password, write both lines again. Every open admin session ends.
 
 ## Commands
 
@@ -65,11 +81,11 @@ Tests, which use a temporary database: `php tools/test_check.php`
 
 ## Rules
 
-1. **Never commit** `vanathar.db`, `admin.key`, passwords or client CSV files. The repository is public.
+1. **Never commit** `vanathar.db`, `vanathar-files/`, `admin.key`, passwords, client CSV files or client PDFs. The repository is public.
 2. **Never invent numbers** for a real client. A missing day stays missing; the report shows only the latest unbroken run of days.
 3. **Always pass values as `?`** through `run()`. Never join them into the SQL text.
 4. **Take the client from the session only**, never from the web address or the request.
-5. **Store only what the report needs.** No patient, student or visitor details.
+5. **Store only what the report needs.** No patient, student or visitor details. Leave payment receipts and people's phone numbers out of report PDFs.
 6. **Copy `vanathar.db` before changing a table** or deleting rows. Ask the owner before deleting a client.
 7. **Keep it light.** Add a table or column only when a page needs it. Move to MySQL only if many people must write at the same time.
 

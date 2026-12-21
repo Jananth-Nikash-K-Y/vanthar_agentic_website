@@ -493,3 +493,15 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
   background: rgb(252 168 0 / 0.08);
   font-weight: 500;
 }
+
+/* Blog posts */
+.posts { display: grid; gap: var(--space-6); padding: 0; list-style: none; }
+.prose .posts { padding: 0; margin: 0 0 var(--space-6); }
+.posts li { padding-bottom: var(--space-6); border-bottom: 1px solid var(--line); }
+.posts h2 { margin-block: var(--space-1) var(--space-2); overflow-wrap: anywhere; }
+.posts h2 a { display: inline-block; padding-block: 0.4rem; }
+.posts .hint { color: var(--ink-muted); font-size: var(--text-sm); }
+.post__photo { width: 100%; height: auto; max-height: 32rem; object-fit: cover; border-radius: var(--radius-m); margin-bottom: var(--space-4); }
+.post h1 { margin-block: var(--space-3) var(--space-5); font-size: var(--text-h2); overflow-wrap: anywhere; }
+.post p { overflow-wrap: anywhere; }
+.post .btn-row { margin-top: var(--space-7); }

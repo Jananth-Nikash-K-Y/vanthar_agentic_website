@@ -1,17 +1,26 @@
 <?php
-/* VanaThar Digital: the owner's page (admin.html). Adds clients and their daily numbers.
-   GET → {"clients": [...]}, or 401 when not logged in
-   POST {"do": "login", "password"} | "logout" | "add" {login, name} | "password" {login} | "active" {login, on} | "days" {login, csv}
-   Every answer after a change holds the new client list; "add" and "password" also give the new password, once.
+/* VanaThar Digital: the owner's page (admin.html). Clients, their numbers and reports, and the blog.
+   GET → {"clients": [...], "posts": [...]}, or 401 when not logged in
+   POST {"do": "login", "id", "password"} | "logout" | "add" {login, name} | "password" {login} | "active" {login, on} | "days" {login, csv}
+        | "report" {login, month, places} | "report-delete" {login, month} | "post" {post, title, body, day} | "post-delete" {post}
+   POST ?pdf=<login>&month=&at=&last=  one piece of a report's PDF       POST ?photo=<post>  a post's photo (JPEG)
+   Every answer after a change holds the new lists; "add" and "password" also give the new password, once.
 
-   PASSWORD: put it (12 letters or more) in a file called admin.key one folder ABOVE the website folder, next to groq.key.
-   At the first login this file scrambles it, so nobody can read it later. To change it, write a new one in the file. */
+   THE ONE OWNER LOGIN: a file called admin.key one folder ABOVE the website folder, next to groq.key.
+   Line 1 is the ID, line 2 is the password (12 letters or more). At the first login the password is scrambled,
+   so nobody can read it later. To change either, write both lines again. */
 declare(strict_types=1);
 require __DIR__ . '/common.php';
 require __DIR__ . '/db.php';
 
-function admin_key(): string {
-    return trim((string) @file_get_contents(getenv('VANATHAR_ADMIN') ?: __DIR__ . '/../../admin.key'));
+const IDLE = 3600; // an open admin page logs out after an hour without use
+
+function admin_file(): string {
+    return getenv('VANATHAR_ADMIN') ?: __DIR__ . '/../../admin.key';
+}
+
+function everything(): array {
+    return ['clients' => client_list(), 'posts' => post_list()];
 }
 
 json_headers();
@@ -19,39 +28,53 @@ login_cookie('vanathar-admin');
 try {
     $post = $_SERVER['REQUEST_METHOD'] === 'POST';
     if ($post && !from_our_page()) reply(403, ['error' => 'Use the admin page.']);
-    $in = $post ? json_decode((string) file_get_contents('php://input', length: 200000), true) : [];
+    $file = isset($_GET['pdf']) || isset($_GET['photo']); // the body is a file, not JSON
+    $in = $post && !$file ? json_decode((string) file_get_contents('php://input', length: 200000), true) : [];
     $get = fn(string $k): string => is_array($in) && is_string($in[$k] ?? null) ? $in[$k] : '';
-    $key = admin_key();
-    if (strlen($key) < 12) reply(503, ['error' => 'The admin password isn\'t set up yet. It needs 12 letters or more.']);
+    [$owner, $key] = array_map('trim', preg_split('/\R/', trim((string) @file_get_contents(admin_file()), " \t\r\n\u{FEFF}"), 2)) + ['', ''];
+    if ($owner === '' || strlen($key) < 12) reply(503, ['error' => 'The owner login isn\'t set up yet. It needs an ID and a password of 12 letters or more.']);
 
     if ($get('do') === 'login') {
         if (!allow_visitor('admin', 5, 100, 900)) reply(429, ['error' => 'Too many tries. Please wait 15 minutes.']);
         $hashed = password_get_info($key)['algo'] !== null;
-        if (!($hashed ? password_verify($get('password'), $key) : hash_equals($key, $get('password')))) reply(401, ['error' => 'That password isn\'t right.']);
+        $fits = $hashed ? password_verify($get('password'), $key) : hash_equals($key, $get('password'));
+        if (!$fits || !hash_equals(strtolower($owner), strtolower(trim($get('id'))))) reply(401, ['error' => 'That ID or password isn\'t right.']);
         if (!$hashed) {
             $new = password_hash($key, PASSWORD_DEFAULT);
-            if (@file_put_contents(getenv('VANATHAR_ADMIN') ?: __DIR__ . '/../../admin.key', $new, LOCK_EX) === strlen($new)) $key = $new;
+            if (@file_put_contents(admin_file(), "$owner\n$new\n", LOCK_EX)) $key = $new;
         }
         session_start();
         session_regenerate_id(true);
-        $_SESSION = ['admin' => hash('sha256', $key)];
-        reply(200, ['clients' => client_list()]);
+        $_SESSION = ['admin' => hash('sha256', $owner . $key), 'seen' => time()];
+        reply(200, everything());
     }
 
     if (!isset($_COOKIE[session_name()])) reply(401, ['error' => 'Please log in.']);
     session_start();
-    // a new password in admin.key ends every open session
-    if (!hash_equals($_SESSION['admin'] ?? '', hash('sha256', $key))) { log_out(); reply(401, ['error' => 'Please log in.']); }
+    // a new login in admin.key ends every open session
+    if (!hash_equals($_SESSION['admin'] ?? '', hash('sha256', $owner . $key)) || time() - ($_SESSION['seen'] ?? 0) > IDLE) { log_out(); reply(401, ['error' => 'Please log in.']); }
+    $_SESSION['seen'] = time();
     if ($get('do') === 'logout') { log_out(); reply(200, ['ok' => true]); }
+    if ($post && $file) {
+        $q = fn(string $k): string => is_string($_GET[$k] ?? null) ? $_GET[$k] : '';
+        $bytes = (string) file_get_contents('php://input', length: 4 * 1024 * 1024);
+        if (isset($_GET['photo'])) save_photo((int) $q('photo'), $bytes);
+        else add_pdf_piece($q('pdf'), $q('month'), (int) $q('at'), $bytes, $q('last') === '1');
+        reply(200, isset($_GET['photo']) || $q('last') === '1' ? everything() : ['ok' => true]);
+    }
     $extra = match ($post ? $get('do') : 'list') {
         'list' => [],
         'add' => ['password' => add_client(trim($get('login')), $get('name'))],
         'password' => ['password' => reset_password($get('login'))],
         'active' => is_bool($in['on'] ?? null) ? (array) set_active($get('login'), $in['on']) : throw new RuntimeException('Choose on or off.'),
         'days' => ['saved' => import_days($get('login'), $get('csv'))],
+        'report' => (array) save_report($get('login'), $get('month'), is_array($in['places'] ?? null) ? $in['places'] : []),
+        'report-delete' => (array) delete_report($get('login'), $get('month')),
+        'post' => ['post' => save_post((int) ($in['post'] ?? 0), $get('title'), $get('body'), $get('day'))],
+        'post-delete' => (array) delete_post((int) ($in['post'] ?? 0)),
         default => throw new RuntimeException('Unknown action.'),
     };
-    reply(200, $extra + ['clients' => client_list()]);
+    reply(200, $extra + everything());
 } catch (PDOException $e) {
     error_log('admin.php: ' . $e->getMessage());
     reply(503, ['error' => 'The database can\'t be opened right now.']);

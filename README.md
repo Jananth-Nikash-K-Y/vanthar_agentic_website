@@ -2,7 +2,7 @@
 
 The website of VanaThar Digital: digital marketing for schools, colleges, hospitals, workshops, jewellers and shops across India.
 
-**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.3.2 (21 December 2026)
+**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.4 (21 December 2026)
 
 Plain HTML, CSS and JavaScript, plus a few small PHP files and one SQLite file on the server. No build step, no CDN, no trackers.
 
@@ -72,7 +72,9 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | `site/js/grove.js` | The drawn desert that grows into a forest at the end |
 | `site/js/ai.js` | Link to the AI (`api/ask.php`) and the microphone |
 | `site/api/common.php` | Shared by the server files: visitor limits, and a rule that only our own pages may use the AI and the check |
-| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The owner's page at `/admin`: clients and their daily numbers |
+| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The owner's page at `/admin`: clients, their monthly reports and daily numbers, and the blog |
+| `site/monthly.html`, `site/js/monthly.js` | A client's monthly report, with a card for each school, shop or other place |
+| `site/blog.php` | Adds the owner's posts to `blog.html` |
 | `backup/how-we-work/` | The earlier, tappable "How we work" |
 | `backup/longer-pages/` | The earlier, longer Services and About pages |
 | `site/login.html`, `site/report.html`, `site/api/report.php` | Login page and demo report. Visits are live public Wikipedia numbers, saved on the server for four hours; saved days in `js/report-data.js` are the backup. The demo protects nothing; clients log in through `client.php` |
@@ -102,6 +104,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | R1.3 | 20 December 2026 | 4K film, slower right-to-left forest, tappable steps, real problems with sources, AI switched on in the website check and helper, sample website, new login page, report with real visitor numbers |
 | R1.3.1 | 20 December 2026 | Faster closing forest, AI section on the home page, AI summary in the demo report, blog, every page in Tamil and Hindi, email, videos kept for 7 days |
 | R1.3.2 | 21 December 2026 | English only, client login and admin page, questions about the report, "How we work" without taps, shorter Services and About pages, closing picture fixed |
+| R1.4 | 21 December 2026 | One owner login with ID and password, monthly client reports with a card for each place and the PDF, daily blog written from the admin page |
 
 ## Still to do
 
