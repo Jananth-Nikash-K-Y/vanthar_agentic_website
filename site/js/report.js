@@ -1,21 +1,44 @@
-/* Demo client report. Visits come from api/report.php (live, public Wikipedia numbers), or from js/report-data.js when that
+/* The website report. A logged-in client sees their own numbers from api/client.php, and the demo-only parts are hidden.
+   In the demo, visits come from api/report.php (live, public Wikipedia numbers), or from js/report-data.js when that
    can't be reached. The opening speed is measured here, on the visitor's connection. The rest is sample data. */
 (async () => {
   const t = window.t || ((s) => s);
   const good = (d) => d && /^\d{4}-\d\d-\d\d$/.test(d.start) && [d.phone, d.computer].every((a) => Array.isArray(a) && a.length === 98 && a.every(Number.isFinite));
-  const live = await fetch('api/report.php', { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((d) => (good(d) ? d : null)).catch(() => null);
-  const D = { ...window.reportData, ...live }, DAY = 864e5, NS = 'http://www.w3.org/2000/svg';
-  const first = Date.parse(D.start + 'T00:00:00Z'), count = D.phone.length;
   const $ = (q) => document.querySelector(q);
+  let demo = false;
+  try { demo = !!sessionStorage.getItem('demo-login'); } catch { /* storage blocked: no demo */ }
+  const leave = () => location.replace('login');
+  $('[data-logout]').addEventListener('click', async () => {
+    if (demo) sessionStorage.removeItem('demo-login');
+    else if (!await fetch('api/client.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"logout":true}' }).then((r) => r.ok).catch(() => false)) return alert('We couldn\'t log you out. Check your internet and try again.');
+    location.replace('login#logged-out');
+  });
+  // coming back with the browser's Back button after logging out must not show the report
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  let mine = null;
+  if (!demo) {
+    const r = await fetch('api/client.php', { signal: AbortSignal.timeout(15000) }).catch(() => null);
+    if (r?.status === 401) return leave();
+    mine = r?.ok ? await r.json().catch(() => null) : null;
+    if (!mine) { $('[data-empty]').textContent = 'We can\'t open your report right now. Please try again soon.'; return; }
+    if (mine.phone.length < 7) { $('[data-empty]').textContent = `Welcome, ${mine.name}. Your report opens once we have a full week of numbers.`; return; }
+    document.querySelectorAll('[data-demo-only]').forEach((x) => x.remove());
+    $('[data-hello]').textContent = `Welcome back, ${mine.name}`;
+  }
+  $('[data-empty]').remove();
+  $('main').hidden = false;
+  const live = mine ? null : await fetch('api/report.php', { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((d) => (good(d) ? d : null)).catch(() => null);
+  const D = mine || { ...window.reportData, ...live }, DAY = 864e5, NS = 'http://www.w3.org/2000/svg';
+  const first = Date.parse(D.start + 'T00:00:00Z'), count = D.phone.length;
   const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
   const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const num = (n) => n.toLocaleString('en-IN');
   const date = (i, o = { day: 'numeric', month: 'short' }) => new Date(first + i * DAY).toLocaleDateString(`${document.documentElement.lang.slice(0, 2)}-IN`, { timeZone: 'UTC', ...o });
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
-  const days = D.phone.map((phone, i) => ({ i, phone, computer: D.computer[i], enquiries: Math.max(1, Math.round((phone + D.computer[i]) * 0.011 + (i * 7 % 5 - 2) * 0.7)) })); // enquiries are made up
+  const days = D.phone.map((phone, i) => ({ i, phone, computer: D.computer[i], enquiries: mine ? D.enquiries[i] : Math.max(1, Math.round((phone + D.computer[i]) * 0.011 + (i * 7 % 5 - 2) * 0.7)) })); // the demo's enquiries are made up
   const weeks = [], months = [];
-  for (let a = 0; a + 7 <= count; a += 7) weeks.push({ a, b: a + 7 });
+  for (let a = count % 7; a + 7 <= count; a += 7) weeks.push({ a, b: a + 7 });
   for (let a = 0; a < count;) { // whole months only
     const d = new Date(first + a * DAY), size = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
     if (d.getUTCDate() === 1 && a + size <= count) months.push({ a, b: a + size });
@@ -28,7 +51,7 @@
   const name = ({ a, b }) => (isWeek() ? `${date(a)} – ${date(b - 1)}` : date(a, { month: 'long', year: 'numeric' }));
   let at = 0; // the plant that is open
   function plant() {
-    const all = list().map((p) => facts(p).visits), top = Math.max(...all);
+    const all = list().map((p) => facts(p).visits), top = Math.max(1, ...all);
     at = all.length - 1;
     garden.replaceChildren(...list().map((p, i) => {
       const b = el('button', '', 'plant'), stem = el('span', '', 'plant__stem');
@@ -60,39 +83,52 @@
       if (k < 1) requestAnimationFrame(run);
     };
     run(from);
-    if (before === undefined) return p.replaceChildren(t(`No earlier ${word} to compare`));
+    if (!before) return p.replaceChildren(t(`No earlier ${word} to compare`));
     const c = change(now, before), mark = el('span', c === 0 ? '=' : c > 0 ? '▲' : '▼', c === 0 ? '' : c > 0 ? 'is-good' : 'is-low');
     mark.setAttribute('aria-hidden', 'true');
     p.replaceChildren(mark, ` ${t(c === 0 ? `Same as the ${word} before` : `${Math.abs(c)}% ${c > 0 ? 'more' : 'fewer'} than the ${word} before`)}`);
   }
 
-  /* The AI explains the numbers on screen, only when asked. Only real numbers are sent, never the sample ones */
-  const aiText = $('[data-ai-text]'), aiAsk = $('[data-ai-ask]');
-  window.vanaAI.ready.then((on) => { $('[data-ai]').hidden = !on; });
-  aiAsk.addEventListener('click', async () => {
-    const mine = current, before = at > 0 ? facts(list()[at - 1]).visits : null;
-    aiAsk.disabled = true;
+  /* Questions about the numbers on screen, answered by the AI only when asked. Only real numbers are sent, never the demo's sample ones */
+  const aiText = $('[data-ai-text]'), own = $('[data-ai-own]'), chips = $('[data-ai-chips]');
+  window.vanaAI.ready.then((on) => { $('[data-ai]').hidden = !on; if (on) window.vanaAI.mic(own); });
+  async function ask(question) {
+    const asked = current, totals = list().slice(0, at + 1).map((p) => facts(p).visits), buttons = $('[data-ai]').querySelectorAll('.chip-btn, [type="submit"]');
+    buttons.forEach((b) => { b.disabled = true; });
     aiText.hidden = false;
-    aiText.textContent = t('One moment');
-    const { answer } = await window.vanaAI.send({ lang: document.documentElement.lang.slice(0, 2), visits: { period: isWeek() ? 'week' : 'month', total: mine.visits, before, phone: mine.phone, busy: busiest() } });
-    aiAsk.disabled = false;
-    if (mine === current) aiText.textContent = answer || t('We can\'t answer that here right now. Please ask us on WhatsApp.');
-  });
+    aiText.textContent = 'One moment';
+    const { answer } = await window.vanaAI.send({ lang: 'en', question, visits: { period: isWeek() ? 'week' : 'month', total: asked.visits, before: totals.at(-2) || null, phone: asked.phone, busy: busiest(),
+      days: asked.d.map((x) => [new Date(first + x.i * DAY).toISOString().slice(0, 10), x.phone, x.computer]), past: totals.slice(0, -1), ...(mine && { enquiries: asked.enquiries }) } });
+    buttons.forEach((b) => { b.disabled = false; });
+    if (asked === current) aiText.textContent = answer || 'We can\'t answer that here right now. Please ask us on WhatsApp.';
+  }
+  for (const [label, question] of [['Explain this to me', ''], ['Which day was best?'], ['How can I get more visits?']]) {
+    const b = el('button', label, 'chip-btn');
+    b.type = 'button';
+    b.addEventListener('click', () => ask(question ?? label));
+    chips.append(b);
+  }
+  const other = el('button', 'Ask something else', 'chip-btn');
+  other.type = 'button';
+  other.setAttribute('aria-expanded', 'false');
+  other.addEventListener('click', () => { own.hidden = !own.hidden; other.setAttribute('aria-expanded', String(!own.hidden)); if (!own.hidden) own.elements.question.focus(); });
+  chips.append(other);
+  own.addEventListener('submit', (e) => { e.preventDefault(); const q = own.elements.question.value.trim(); if (q) ask(q); });
 
   let current;
   function show() {
     const all = list(), word = isWeek() ? 'week' : 'month';
     const f = current = facts(all[at]), b = at > 0 ? facts(all[at - 1]) : null;
     [...garden.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === at)));
-    $('[data-from]').textContent = `${t(live ? 'Live public numbers, up to' : 'Saved public numbers, up to')} ${date(count - 1)}.`;
+    if (demo) $('[data-from]').textContent = `${t(live ? 'Live public numbers, up to' : 'Saved public numbers, up to')} ${date(count - 1)}.`;
     $('[data-when]').textContent = name(all[at]);
     number('visits', f.visits, b?.visits);
     number('enquiries', f.enquiries, b?.enquiries);
-    const c = b ? change(f.visits, b.visits) : 0, share = Math.round(f.phone / f.visits * 10);
-    $('[data-say]').textContent = `${!b ? '' : `${t(c === 0 ? `Visits stayed the same as the ${word} before.` : `Visits went ${c > 0 ? 'up' : 'down'} ${Math.abs(c)}% from the ${word} before.`)} `}${t(`About ${share} in 10 came from a phone.`)}`;
+    const c = b?.visits ? change(f.visits, b.visits) : 0, share = f.visits ? Math.round(f.phone / f.visits * 10) : 0;
+    $('[data-say]').textContent = `${!b?.visits ? '' : `${t(c === 0 ? `Visits stayed the same as the ${word} before.` : `Visits went ${c > 0 ? 'up' : 'down'} ${Math.abs(c)}% from the ${word} before.`)} `}${t(`About ${share} in 10 came from a phone.`)}`;
     advice(c, share);
     aiText.hidden = true; // it was about other numbers
-    for (const key of ['pages', 'sources']) bars(key, f.visits, at);
+    if (demo) for (const key of ['pages', 'sources']) bars(key, f.visits, at);
     table(f.d);
     chart();
   }
@@ -135,7 +171,7 @@
     } catch { box.textContent = '–'; word.textContent = t('We couldn\'t test this now.'); }
     again.disabled = false;
   }
-  again.addEventListener('click', speed);
+  if (demo) again.addEventListener('click', speed);
 
   function bars(key, total, shift) {
     const rows = D[key].map(([name, share], n) => [name, Math.round(total * (share + ((shift + n * 2) % 5 - 2) * 0.6) / 100)]);
@@ -161,7 +197,8 @@
   const holder = $('[data-chart]');
   function chart() {
     const d = current.d, W = holder.clientWidth, H = 260, L = 40, R = 14, T = 14, B = 30;
-    const step = 100, top = Math.ceil(Math.max(...d.map((x) => Math.max(x.phone, x.computer))) / step) * step;
+    const most = Math.max(4, ...d.map((x) => Math.max(x.phone, x.computer))), size = 10 ** Math.floor(Math.log10(most / 4));
+    const step = [1, 2, 5, 10].map((k) => k * size).find((k) => most / k <= 5), top = Math.ceil(most / step) * step;
     const x = (i) => L + i / (d.length - 1) * (W - L - R), y = (v) => T + (1 - v / top) * (H - T - B);
     const s = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': `${t('Visits each day')}, ${date(d[0].i)} – ${date(d.at(-1).i)}. ${t('Use the arrow keys to read each day, or open the table below.')}` });
     for (let v = 0; v <= top; v += step) {
@@ -203,10 +240,7 @@
   form.addEventListener('change', plant);
   let wide = holder.clientWidth;
   addEventListener('resize', () => { if (holder.clientWidth !== wide) { wide = holder.clientWidth; chart(); } });
-  // coming back with the browser's Back button after logging out must not show the report
-  addEventListener('pageshow', (e) => { if (e.persisted && !sessionStorage.getItem('demo-login')) location.replace('login'); });
-  $('[data-logout]').addEventListener('click', () => { sessionStorage.removeItem('demo-login'); location.replace('login#logged-out'); });
-  addEventListener('translated', () => { plant(); speed(); });
+  if (!months.length) form.hidden = true; // no whole month yet: weeks only
   plant();
-  speed();
+  if (demo) speed();
 })();

@@ -11,7 +11,7 @@
   const status = box.querySelector('[data-status]');
   const log = box.querySelector('[data-log]');
   const result = box.querySelector('[data-result]');
-  const t = window.t || ((s) => s); // js/i18n.js
+  const t = window.t || ((s) => s);
   const toResult = () => box.scrollIntoView({ block: innerWidth < 896 ? 'start' : 'nearest' });
   const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 

@@ -1,0 +1,106 @@
+.process { display: grid; gap: var(--space-5); }
+.process__step { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-4); align-items: center; counter-increment: step; }
+.vessel {
+  position: relative;
+  height: 8.5rem;
+  border: 1px solid rgb(243 236 221 / 0.28);
+  border-top-color: transparent; /* an open glass */
+  border-radius: 6px 6px 22px 22px;
+  background: linear-gradient(90deg, rgb(243 236 221 / 0.08), transparent 18% 84%, rgb(243 236 221 / 0.06));
+}
+.vessel__water {
+  position: absolute;
+  inset: auto 5px 5px;
+  height: var(--level);
+  border-radius: 0 0 17px 17px;
+  background: linear-gradient(180deg, rgb(98 168 184 / 0.75), rgb(30 84 98 / 0.85) 55%, rgb(14 46 56 / 0.95));
+  transition: height 1.6s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--delay, 0ms) + 200ms);
+}
+.vessel__water::before { /* the surface, seen slightly from above */
+  content: "";
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #5A9FB0, #A9D6DC 45%, #6FB1C0);
+}
+.vessel__float { /* the step's icon rests just above the water */
+  position: absolute;
+  inset: auto 0 calc(var(--level) + 16px);
+  display: grid;
+  place-items: center;
+  color: var(--sand);
+  transition: bottom 1.6s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--delay, 0ms) + 200ms);
+}
+.vessel__float svg { width: 26px; height: 26px; }
+.reveal-ready .reveal:not(.is-in) .vessel__water { height: 4%; }
+.reveal-ready .reveal:not(.is-in) .vessel__float { bottom: calc(4% + 16px); }
+.process__step h3 { font-size: 1.35rem; margin-bottom: var(--space-1); }
+.process__step h3::before {
+  content: "0" counter(step) "  ";
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--sand);
+  vertical-align: 0.25em;
+}
+.process__step p { color: var(--ink-muted); }
+@media (min-width: 48em) {
+  .process { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .process__step { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+  .vessel { height: 13rem; border-radius: 8px 8px 30px 30px; }
+  .vessel__water { border-radius: 0 0 25px 25px; }
+  .vessel__float svg { width: 32px; height: 32px; }
+}
+
+/* Tappable (js/process.js): glasses fill up to the chosen step */
+.process.process--live { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 2vw, 1.5rem); }
+.process--live .process__step { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
+.process--live .process__step p { display: none; } /* the panel below says it */
+.process--live .vessel { height: clamp(7.5rem, 14vw, 9.5rem); }
+.work__pick { margin-bottom: var(--space-5); }
+.process--live .process__step { position: relative; }
+.process--live .process__step:not(.is-full) .vessel__water { height: 4%; }
+.process--live .process__step:not(.is-full) .vessel__float { bottom: calc(4% + 16px); opacity: 0.55; }
+.process--live .vessel :is(.vessel__water, .vessel__float) { transition-delay: 0ms; }
+.process__btn { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; }
+.process__btn::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-m); } /* the whole step is the target */
+.process__btn:focus-visible { outline: 0; }
+.process__btn:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 6px; }
+.process__step .vessel { transition: border-color var(--dur-fast); }
+.process__step:has(.process__btn:hover) .vessel, .process__step:has([aria-current]) .vessel { border-color: var(--sand); border-top-color: transparent; }
+.process__step:has([aria-current]) h3 { color: var(--sand); }
+@media (max-width: 47.99em) {
+  .process--live h3 { font-size: 1.1rem; }
+  .process--live h3::before { display: block; }
+}
+.work { display: grid; gap: var(--space-5) var(--space-6); align-items: center; margin-top: var(--space-5); padding: clamp(1.25rem, 3vw, 2.5rem); background: var(--night-deep); border: 1px solid var(--line); border-radius: var(--radius-l); }
+.work[hidden], .work .btn[hidden] { display: none; }
+.work__words h3 { margin-bottom: var(--space-2); }
+.work__words p { color: var(--ink-muted); }
+.work__picture { position: relative; display: grid; align-items: center; min-height: 13rem; padding: var(--space-7) var(--space-5) var(--space-5); background: linear-gradient(160deg, rgb(98 168 184 / 0.16), rgb(30 84 98 / 0.28)); border-radius: var(--radius-m); }
+.work__tag { position: absolute; inset: var(--space-3) auto auto var(--space-4); font-size: var(--text-sm); color: var(--on-film-muted); }
+.scene { width: 100%; max-width: 24rem; margin-inline: auto; animation: scene-in 500ms var(--ease-out); }
+@keyframes scene-in { from { opacity: 0; transform: translateY(12px); } }
+.scene--chat { display: grid; gap: var(--space-3); }
+.bubble { max-width: 85%; padding: var(--space-3) var(--space-4); border-radius: 18px 18px 18px 4px; background: var(--night-raised); }
+.bubble--you { justify-self: end; border-radius: 18px 18px 4px 18px; background: var(--forest-deep); color: var(--on-film); }
+.scene--plan { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.scene--plan li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); padding: var(--space-3) var(--space-4); background: var(--night-raised); border-radius: var(--radius-s); }
+.scene--plan li::before { content: "✓"; color: var(--ink-green); font-weight: 700; }
+.scene--page { display: grid; gap: var(--space-2); max-width: 17rem; padding: var(--space-3); background: var(--cream); color: var(--soil); border-radius: var(--radius-m); }
+.scene--page strong { font-size: 1.15rem; }
+.scene--page p { color: var(--soil-muted); font-size: 0.95rem; }
+.scene__photo { height: 5rem; border-radius: var(--radius-s); background: linear-gradient(180deg, #F1D7A6, #E7A860 55%, #2F6B35 56%, #1E4424); }
+.scene__call { justify-self: start; padding: 0.45rem 1rem; background: var(--forest-deep); color: #fff; border-radius: var(--radius-pill); font-size: 0.95rem; font-weight: 600; }
+.scene--bars { display: grid; gap: var(--space-3); }
+.scene__bars { display: flex; align-items: end; gap: 8px; height: 8rem; border-bottom: 1px solid var(--line-strong); }
+.scene__bars i { flex: 1; height: var(--h); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #A9D6DC, #3D8799); transform-origin: bottom; animation: bar-up 700ms var(--ease-out) calc(var(--i) * 90ms) backwards; }
+@keyframes bar-up { from { transform: scaleY(0); } }
+@media (min-width: 48em) {
+  .work { grid-template: "words picture" 1fr "go picture" 1fr / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .work__words { grid-area: words; align-self: end; }
+  .work__picture { grid-area: picture; min-height: 20rem; } /* the same height for every step, so nothing jumps */
+  .work__go { grid-area: go; align-self: start; }
+}
+

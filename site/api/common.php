@@ -1,5 +1,5 @@
 <?php
-/* Shared by check.php and ask.php. Opening this file directly shows nothing. */
+/* Shared by the files in this folder. Opening this file directly shows nothing. */
 declare(strict_types=1);
 
 function reply(int $status, array $body): never {
@@ -19,6 +19,19 @@ function json_headers(): void {
 function from_our_page(): bool {
     $host = parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
     return $host && $host === explode(':', $_SERVER['HTTP_HOST'] ?? '')[0];
+}
+
+/* A login cookie that scripts and other sites can't use. Start the session after calling this. */
+function login_cookie(string $name): void {
+    session_name($name);
+    session_set_cookie_params(['path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => !in_array(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0], ['localhost', '127.0.0.1'], true)]);
+    ini_set('session.use_strict_mode', '1');
+}
+
+function log_out(): void {
+    $_SESSION = [];
+    session_destroy();
+    setcookie(session_name(), '', ['expires' => 1] + array_diff_key(session_get_cookie_params(), ['lifetime' => 0]));
 }
 
 /* Keeps one small file per tool: scrambled visitor address => times of recent uses. Old entries are dropped each time. */

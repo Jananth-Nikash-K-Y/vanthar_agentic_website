@@ -101,5 +101,4 @@
     pick(tip);
   }
   draw();
-  addEventListener('translated', draw);
 })();

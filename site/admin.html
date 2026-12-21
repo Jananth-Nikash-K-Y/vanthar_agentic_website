@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin · VanaThar Digital</title>
+  <meta name="description" content="For the VanaThar Digital team only.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12100C">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css?v=23">
+  <link rel="stylesheet" href="css/base.css?v=23">
+  <link rel="stylesheet" href="css/sections.css?v=23">
+  <link rel="stylesheet" href="css/report.css?v=23">
+  <script src="js/admin.js?v=23" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./">
+        <img src="assets/logo/vanathar-mark.webp" width="44" height="40" alt="">
+        <span class="brand__name">VanaThar <span>Digital</span></span>
+      </a>
+      <button class="btn btn--secondary" type="button" data-logout hidden>Log out</button>
+    </div>
+  </header>
+  <main id="main" class="container report admin">
+    <h1>Your clients</h1>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+    <p class="form-status" role="status" data-note></p>
+    <form class="panel form admin__small" data-login action="#" method="post" hidden>
+      <div class="field">
+        <label for="password">Admin password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--primary" type="submit">Log in</button>
+    </form>
+    <div class="form" data-inside hidden>
+      <div class="form" data-clients></div>
+      <details class="panel" data-add>
+        <summary>Add a client</summary>
+        <form class="form admin__small" action="#" method="post">
+          <div class="field">
+            <label for="name">Client's name</label>
+            <input id="name" name="name" maxlength="80" placeholder="Green School" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="login">Login name</label>
+            <input id="login" name="login" maxlength="40" minlength="3" pattern="[A-Za-z0-9.\-]+" placeholder="greenschool" title="Letters, numbers, dots or dashes" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <button class="btn btn--primary" type="submit">Add client</button>
+        </form>
+      </details>
+    </div>
+  </main>
+  <template data-client>
+    <details class="panel">
+      <summary><strong data-name></strong> <span class="hint" data-state></span></summary>
+      <form class="form" data-day action="#" method="post">
+        <div class="admin__row">
+          <label>Day<input name="day" type="date" required></label>
+          <label>Phone visits<input name="phone" type="number" inputmode="numeric" min="0" max="99999999" required></label>
+          <label>Computer visits<input name="computer" type="number" inputmode="numeric" min="0" max="99999999" required></label>
+          <label>Enquiries<input name="enquiries" type="number" inputmode="numeric" min="0" max="99999999" required></label>
+        </div>
+        <button class="btn btn--primary" type="submit">Save this day</button>
+      </form>
+      <div class="admin__more">
+        <label class="btn btn--secondary admin__file">Add many days from a file<input type="file" accept=".csv,text/csv" data-file></label>
+        <button class="btn btn--secondary" type="button" data-password>New password</button>
+        <button class="btn btn--secondary" type="button" data-active></button>
+      </div>
+      <p class="hint">File lines look like this: 2026-12-01,40,22,3 (day, phone, computer, enquiries).</p>
+    </details>
+  </template>
+</body>
+</html>

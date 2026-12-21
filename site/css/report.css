@@ -9,6 +9,9 @@ body:has(.login) { background: var(--night); }
 
 .report { display: grid; gap: var(--space-5); padding-block: var(--space-4) var(--space-8); }
 .report > * { min-width: 0; }
+.report[hidden], .report [hidden] { display: none; }
+.report__empty { padding-block: var(--space-8); }
+.login__way .form { width: 100%; }
 .report__demo { max-width: none; padding: var(--space-3) var(--space-4); border: 1px solid rgb(252 168 0 / 0.55); border-radius: var(--radius-s); background: rgb(252 168 0 / 0.08); }
 .report__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); }
 .report h1 { font-size: var(--text-h2); }
@@ -65,7 +68,6 @@ thead th { color: var(--ink-muted); }
 .stat h2 { padding-right: 5.5rem; }
 .stat__again { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
 .report__when { font-size: var(--text-h3); font-family: var(--font-display); }
-.report__when:is(:lang(ta), :lang(hi)) { font-family: var(--font-body); }
 .report__when + .report__say { margin-top: calc(var(--space-3) * -1); }
 
 /* The garden: one plant for each week or month, height = visits */
@@ -89,14 +91,12 @@ thead th { color: var(--ink-muted); }
 @keyframes line-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .plant__stem, .line { animation: none; } }
 
-/* Report header on phones: logo, languages and Log out fit on one line */
+/* Report header on phones: logo and Log out fit on one line */
 [data-logout] { flex: none; white-space: nowrap; }
 @media (max-width: 40em) {
   .site-header__inner:has([data-logout]) { gap: var(--space-2); }
   .site-header__inner:has([data-logout]) .brand { flex: none; }
   .site-header__inner:has([data-logout]) .brand__name { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } /* still read aloud */
-  .site-header__inner:has([data-logout]) .lang-pick a { padding-inline: 5px; font-size: 0.82rem; }
-  .site-header__inner:has([data-logout]) .lang-pick { margin-right: 0; }
   [data-logout] { min-height: 44px; padding: 0 var(--space-3); font-size: var(--text-sm); }
 }
 
@@ -105,3 +105,22 @@ thead th { color: var(--ink-muted); }
 .report__ai[hidden] { display: none; }
 .report__ai [data-ai-text] { max-width: 62ch; padding-left: var(--space-4); border-left: 2px solid var(--leaf); line-height: 1.6; }
 .report__ai .hint { color: var(--ink-muted); font-size: var(--text-sm); }
+
+/* Admin page */
+.admin__small { max-width: 26rem; }
+.admin summary { min-height: 44px; align-content: center; cursor: pointer; }
+.admin details[open] summary { margin-bottom: var(--space-4); }
+.admin .hint { color: var(--ink-muted); font-size: var(--text-sm); }
+.admin [data-note] { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.admin__row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.admin__row label { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 600; }
+.admin__row input { width: 100%; min-width: 0; min-height: 48px; padding: 0.6rem 0.8rem; background: var(--night-deep); border: 1px solid var(--line-strong); border-radius: var(--radius-s); color: var(--ink); color-scheme: dark; font-size: 1rem; }
+.admin__more { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-5) var(--space-3); }
+.admin__file { position: relative; }
+.admin__file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.admin__file:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.admin .form > .btn, .admin .form .btn { justify-self: start; }
+
+/* Ask about your numbers */
+.report__ai h2 { font-size: var(--text-h3); }
+.report__ai .own-words { max-width: 40rem; }

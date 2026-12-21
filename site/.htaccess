@@ -10,9 +10,9 @@ RewriteRule ^(wp-|xmlrpc\.php|index\.php|default\.php|readme\.html|license\.txt|
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?]
 RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+[a-z]+\.html[\s?]
-RewriteRule ^(services|about|contact|privacy|login|report|sample|blog)\.html$ /$1 [R=301,L]
-RewriteRule ^(services|about|contact|privacy|login|report|sample|blog)/$ /$1 [R=301,L]
-RewriteRule ^(services|about|contact|privacy|login|report|sample|blog)$ $1.html [L]
+RewriteRule ^(services|about|contact|privacy|login|report|sample|blog|admin)\.html$ /$1 [R=301,L]
+RewriteRule ^(services|about|contact|privacy|login|report|sample|blog|admin)/$ /$1 [R=301,L]
+RewriteRule ^(services|about|contact|privacy|login|report|sample|blog|admin)$ $1.html [L]
 # Browsers keep the videos for 7 days (the host already does this for images, styles and scripts)
 <IfModule mod_headers.c>
 <FilesMatch "\.mp4$">

@@ -213,42 +213,14 @@ body:has(.site-nav) { padding-bottom: 6rem; background: linear-gradient(var(--ni
   .dock { gap: var(--space-2); }
   .site-nav { flex: 1; min-width: 0; border-radius: 22px; }
   .dock__login { flex: none; flex-direction: column; gap: 4px; min-width: 52px; padding: 6px 4px; border-radius: 22px; font-size: 0.75rem; }
-  .site-nav ul { display: grid; grid-template-columns: repeat(4, minmax(44px, auto)); } /* width follows the word, so long Tamil words don't split */
+  .site-nav ul { display: grid; grid-template-columns: repeat(4, minmax(44px, auto)); }
   .site-nav a { flex-direction: column; gap: 4px; min-height: 56px; padding: 6px 2px; border-radius: 16px; font-size: 0.75rem; overflow-wrap: break-word; }
-  :is(.site-nav a, .dock__login):lang(ta) { font-size: clamp(0.6rem, 3vw, 0.68rem); }
   /* out of the way while someone types */
   body:has(:is(textarea, input:not([type="radio"], [type="checkbox"]), select):focus) .dock { visibility: hidden; }
 }
 
-/* Language (js/i18n.js): three plain words, the current one underlined */
-.lang-wait body { visibility: hidden; }
-.lang-pick { display: flex; }
-.lang-pick a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: var(--space-2);
-  color: var(--on-film-muted);
-  font-size: 0.95rem;
-  font-weight: 500;
-  line-height: 1.5;
-  text-decoration: none;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
-}
-.lang-pick a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.45em; }
-.lang-pick a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--sand); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
-/* Tamil and Hindi use the phone's own letters, which are wider and taller than Latin ones */
-:is(h1, h2, h3, p, b, strong, .btn):is(:lang(ta), :lang(hi)) { letter-spacing: 0; line-height: 1.45; overflow-wrap: break-word; }
-:is(h1, h2, h3):is(:lang(ta), :lang(hi)) { line-height: 1.3; }
-h1:is(:lang(ta), :lang(hi)) { font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3.4rem); }
-h2:is(:lang(ta), :lang(hi)) { font-size: clamp(1.5rem, 1.25rem + 1.4vw, 2.4rem); }
-em:is(:lang(ta), :lang(hi)) { font-style: normal; }
 @media (max-width: 30em) {
   .brand__name { font-size: 1.2rem; }
-  .brand__name span { display: none; } /* room for the languages; the full name is in the page and footer */
-  .lang-pick { margin-right: calc(-1 * var(--space-2)); }
 }
 
 /* ---------- Footer ---------- */

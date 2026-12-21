@@ -6,7 +6,7 @@
 (() => {
   const form = document.querySelector('[data-contact-form]');
   if (!form) return;
-  const t = window.t || ((s) => s); // js/i18n.js
+  const t = window.t || ((s) => s);
   const status = form.querySelector('.form-status');
   const messages = {
     name: 'Please enter your name.',

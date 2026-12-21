@@ -28,7 +28,6 @@
 .mock__hero { display: grid; gap: 1rem; padding-right: 0; }
 .mock__name { display: block; padding-right: 2.5rem; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
 .mock__head { margin-block: 0.25rem; font-family: var(--font-display); font-size: clamp(1.9rem, 8cqi, 3rem); line-height: 1.1; }
-.mock__head:is(:lang(ta), :lang(hi)) { font-size: clamp(1.4rem, 6cqi, 2.2rem); line-height: 1.4; }
 .mock__art svg { display: block; width: 100%; height: auto; border-radius: 12px; }
 .mock__acts { display: grid; gap: 0.6rem; padding-top: 2.25rem; }
 .mock__act { min-height: 48px; padding: 0.5rem 1rem; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; }

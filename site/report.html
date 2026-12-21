@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Website report (demo) · VanaThar Digital</title>
-  <meta name="description" content="A demo website report with sample numbers.">
+  <title>Website report · VanaThar Digital</title>
+  <meta name="description" content="Your website report, or a demo with sample numbers.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#12100C">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -12,18 +12,13 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=22">
-  <link rel="stylesheet" href="css/base.css?v=22">
-  <link rel="stylesheet" href="css/sections.css?v=22">
-  <link rel="stylesheet" href="css/report.css?v=22">
-  <script>
-    /* demo gate: no login in this tab, back to the login page */
-    try { if (!sessionStorage.getItem('demo-login')) location.replace('login'); } catch { location.replace('login'); }
-  </script>
-  <script src="js/i18n.js?v=22"></script>
-  <script src="js/ai.js?v=22" defer></script>
-  <script src="js/report-data.js?v=22" defer></script>
-  <script src="js/report.js?v=22" defer></script>
+  <link rel="stylesheet" href="css/tokens.css?v=23">
+  <link rel="stylesheet" href="css/base.css?v=23">
+  <link rel="stylesheet" href="css/sections.css?v=23">
+  <link rel="stylesheet" href="css/report.css?v=23">
+  <script src="js/ai.js?v=23" defer></script>
+  <script src="js/report-data.js?v=23" defer></script>
+  <script src="js/report.js?v=23" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -36,11 +31,11 @@
       <button class="btn btn--secondary" type="button" data-logout>Log out</button>
     </div>
   </header>
-  <main id="main" class="container report">
-    <p class="report__demo"><strong>Demo.</strong> <span data-from>Getting the latest numbers</span></p>
+  <main id="main" class="container report" hidden>
+    <p class="report__demo" data-demo-only><strong>Demo.</strong> <span data-from>Getting the latest numbers</span></p>
     <div class="report__head">
       <div>
-        <p class="eyebrow">Welcome back</p>
+        <p class="eyebrow" data-hello>Welcome back</p>
         <h1>Your website report</h1>
       </div>
       <form data-filters>
@@ -61,15 +56,28 @@
     <p class="report__when" data-when></p>
     <p class="lead report__say" role="status" data-say></p>
     <div class="report__ai" data-ai hidden>
-      <button class="btn btn--secondary" type="button" data-ai-ask>Explain this with AI</button>
+      <h2>Ask about your numbers</h2>
+      <div class="chips" data-ai-chips></div>
+      <form class="own-words ask__form" data-ai-own hidden>
+        <label for="question">Your question</label>
+        <div class="own-words__row">
+          <textarea id="question" name="question" maxlength="300" rows="2" required></textarea>
+          <button class="mic" type="button" data-mic aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span data-mic-label>Speak</span>
+          </button>
+        </div>
+        <p class="hint" role="status" data-mic-status></p>
+        <button class="btn btn--primary" type="submit">Ask</button>
+      </form>
       <div role="status"><p data-ai-text hidden></p></div>
-      <p class="hint">Written by an AI service. It can make mistakes.</p>
+      <p class="hint">Answered by an AI service. It can make mistakes. Don't share private details.</p>
     </div>
 
     <section class="tiles-row" aria-label="Main numbers">
-      <div class="stat"><h2>Visits</h2><p class="tag tag--live">Real</p><p class="stat__value" data-visits></p><p class="stat__delta" data-visits-delta></p></div>
-      <div class="stat"><h2>Enquiries</h2><p class="tag">Sample</p><p class="stat__value" data-enquiries></p><p class="stat__delta" data-enquiries-delta></p></div>
-      <div class="stat"><h2>Opening speed now</h2><p class="tag tag--live">Real</p><p class="stat__value" data-speed aria-live="polite"></p><p class="stat__delta" data-speed-word></p><button class="stat__again" type="button" data-again>Test again</button></div>
+      <div class="stat"><h2>Visits</h2><p data-demo-only class="tag tag--live">Real</p><p class="stat__value" data-visits></p><p class="stat__delta" data-visits-delta></p></div>
+      <div class="stat"><h2>Enquiries</h2><p data-demo-only class="tag">Sample</p><p class="stat__value" data-enquiries></p><p class="stat__delta" data-enquiries-delta></p></div>
+      <div class="stat" data-demo-only><h2>Opening speed now</h2><p data-demo-only class="tag tag--live">Real</p><p class="stat__value" data-speed aria-live="polite"></p><p class="stat__delta" data-speed-word></p><button class="stat__again" type="button" data-again>Test again</button></div>
     </section>
 
     <section class="panel" aria-labelledby="next-title">
@@ -78,7 +86,7 @@
     </section>
 
     <section class="panel" aria-labelledby="visits-title">
-      <h2 id="visits-title">Visits each day</h2><p class="tag tag--live">Real</p>
+      <h2 id="visits-title">Visits each day</h2><p data-demo-only class="tag tag--live">Real</p>
       <ul class="legend" role="list">
         <li><i style="--c: var(--series-phone)"></i><span>Phone</span></li>
         <li><i style="--c: var(--series-computer)"></i><span>Computer</span></li>
@@ -90,22 +98,23 @@
       </details>
     </section>
 
-    <div class="report__two">
+    <div class="report__two" data-demo-only>
       <section class="panel" aria-labelledby="pages-title">
-        <h2 id="pages-title">Most visited pages</h2><p class="tag">Sample</p>
+        <h2 id="pages-title">Most visited pages</h2><p data-demo-only class="tag">Sample</p>
         <ol class="bars" role="list" data-bars="pages"></ol>
       </section>
       <section class="panel" aria-labelledby="sources-title">
-        <h2 id="sources-title">Where visitors came from</h2><p class="tag">Sample</p>
+        <h2 id="sources-title">Where visitors came from</h2><p data-demo-only class="tag">Sample</p>
         <ol class="bars" role="list" data-bars="sources"></ol>
       </section>
     </div>
 
-    <p class="hint report__note"><span>Visits are real: people reading the Thar Desert page on Wikipedia.</span> <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/" target="_blank" rel="noopener">Wikimedia open data (CC0)</a>. <span>The speed is this website's, on your connection. Everything marked Sample is made up.</span></p>
-    <div class="btn-row">
+    <p class="hint report__note" data-demo-only><span>Visits are real: people reading the Thar Desert page on Wikipedia.</span> <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/" target="_blank" rel="noopener">Wikimedia open data (CC0)</a>. <span>The speed is this website's, on your connection. Everything marked Sample is made up.</span></p>
+    <div class="btn-row" data-demo-only>
       <a class="btn btn--primary" href="contact?service=analytics">I want this for my website</a>
       <a class="btn btn--secondary" href="sample">See a sample website</a>
     </div>
   </main>
+  <p class="container report__empty lead" role="status" data-empty>Opening your report</p>
 </body>
 </html>
