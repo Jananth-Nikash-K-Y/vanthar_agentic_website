@@ -95,7 +95,7 @@ Tests for the server files: `php tools/test_check.php`. The database part runs w
 | `site/api/common.php` | Shared by the server files: visitor limits, and a rule that only our own pages may use the AI and the check |
 | `site/api/lighthouse.php` | Google's own test (Lighthouse) in the website check, when there is a Google key |
 | `site/js/wins.js`, `site/api/wins.php` | Achievements on the home page. Hidden while there are none |
-| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The earlier owner's page at `/admin`. It still works; the team area does all of it and more |
+| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The earlier owner's page, kept as a safety copy. `/admin` now opens the team area; to get the old page back, remove its line in `site/.htaccess` |
 | `site/monthly.html`, `site/js/monthly.js` | A client's monthly report, with a card for each school, shop or other place |
 | `site/blog.php` | Adds the owner's posts to `blog.html` |
 | `backup/how-we-work/` | The earlier, tappable "How we work" |

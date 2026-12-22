@@ -6,6 +6,8 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 # Keep the old WordPress files offline
 RewriteRule ^(wp-|xmlrpc\.php|index\.php|default\.php|readme\.html|license\.txt|\.private|\.htaccess) - [R=404,L]
+# The old owner page now opens the team area. Remove the next line to get the old page back
+RewriteRule ^admin(\.html|/)?$ /team/ [R=302,L]
 # Clean addresses: /services shows services.html, and old .html links forward to the clean address
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?]
 RewriteRule ^index\.html$ / [R=301,L]
