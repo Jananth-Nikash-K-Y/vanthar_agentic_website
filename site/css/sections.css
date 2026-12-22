@@ -283,6 +283,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .google__scores i { height: 6px; border-radius: 3px; background: linear-gradient(var(--level), var(--level)) 0 0 / var(--score) 100% no-repeat, var(--line-strong); }
 .google__scores span:last-child { color: var(--level); font-size: var(--text-sm); }
 .google .health__say { margin-block: var(--space-4) 0; }
+.health__found { display: block; font-size: var(--text-sm); color: var(--ink-muted); overflow-wrap: anywhere; }
 .health__say { margin-bottom: var(--space-6); font-size: var(--text-lg); line-height: 1.6; }
 .health__title { font-size: var(--text-lg); }
 .health__title + .planner__steps { margin-top: var(--space-4); }

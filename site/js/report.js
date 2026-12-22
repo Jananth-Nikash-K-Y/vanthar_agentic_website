@@ -10,7 +10,7 @@
   const leave = () => location.replace('login');
   $('[data-logout]').addEventListener('click', async () => {
     if (demo) sessionStorage.removeItem('demo-login');
-    else if (!await fetch('api/client.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"logout":true}' }).then((r) => r.ok).catch(() => false)) return alert('We couldn\'t log you out. Check your internet and try again.');
+    else if (!await fetch('api/auth.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"do":"logout","area":"client"}' }).then((r) => r.ok).catch(() => false)) return alert('We couldn\'t log you out. Check your internet and try again.');
     location.replace('login#logged-out');
   });
   // coming back with the browser's Back button after logging out must not show the report

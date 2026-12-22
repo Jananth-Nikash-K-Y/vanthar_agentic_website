@@ -2,6 +2,17 @@
 /* Shared by the files in this folder. Opening this file directly shows nothing. */
 declare(strict_types=1);
 
+/* The folder for everything that must never be downloaded: config.php, keys, the client files and the backups.
+   Live: one folder above public_html. The preview site sits inside public_html, so it has its own folder outside it. */
+function private_dir(): string {
+    return getenv('VANATHAR_PRIVATE') ?: (basename(dirname(__DIR__)) === 'preview' ? __DIR__ . '/../../../vanathar-staging' : __DIR__ . '/../..');
+}
+
+function config(): array {
+    static $c;
+    return $c ??= is_file(private_dir() . '/config.php') ? (array) require private_dir() . '/config.php' : [];
+}
+
 function reply(int $status, array $body): never {
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);

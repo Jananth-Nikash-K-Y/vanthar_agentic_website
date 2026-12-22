@@ -1,7 +1,8 @@
 <?php
 /* VanaThar Digital: website health check.
-   POST {"url": "example.com"} → opens that public home page once, reads it, and returns plain findings as JSON,
-   with a short piece of its text ("page").
+   POST {"url": "example.com"} → opens that public page, reads it, asks the size of a few of its pictures and
+   whether a few of its own links still work, and returns plain findings as JSON, with a short piece of its text ("page").
+   Each finding has "found": what we saw on that page, so nobody has to take our word for it.
    Nothing about the website is stored. A scrambled visitor address is kept only to limit how often the check runs.
 
    Safety: this fetches addresses typed by strangers, so every request (redirects too) goes through fetch(),
@@ -47,7 +48,7 @@ function split_url(string $url): array {
 }
 
 /* One request, no redirects followed. */
-function fetch(string $url, int $timeout = 8, bool $verify = true): array {
+function fetch(string $url, int $timeout = 8, bool $verify = true, bool $head = false): array {
     global $deadline;
     $left = (int) floor($deadline - microtime(true));
     if ($left < 1) throw new Stop('slow');
@@ -66,6 +67,7 @@ function fetch(string $url, int $timeout = 8, bool $verify = true): array {
         CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         CURLOPT_PROXY => '',
         CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_NOBODY => $head, // only the headers
         CURLOPT_CONNECTTIMEOUT => min(5, $left),
         CURLOPT_TIMEOUT => min($timeout, $left),
         CURLOPT_SSL_VERIFYPEER => $verify,
@@ -120,8 +122,8 @@ function absolute(string $to, array $from): string {
 }
 
 /* A side request that may fail without spoiling the check. */
-function try_fetch(string $url): ?array {
-    try { $r = fetch($url, 5); return $r['error'] ? null : $r; } catch (Stop) { return null; }
+function try_fetch(string $url, bool $head = false): ?array {
+    try { $r = fetch($url, $head ? 3 : 5, true, $head); return $r['error'] ? null : $r; } catch (Stop) { return null; }
 }
 
 /* ---------- Reading the page ---------- */
@@ -144,13 +146,61 @@ function robots_blocks_all(string $txt): bool {
     return $blocked;
 }
 
-/* Every check: ok is true, false, or null when it could not be judged. weight orders the fixes. */
-function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): array {
+function read_html(string $html): DOMXPath {
     $doc = new DOMDocument();
+    @$doc->loadHTML((preg_match('//u', $html) ? '<?xml encoding="utf-8">' : '') . $html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+    return new DOMXPath($doc);
+}
+
+const TALKS = "//body//text()[not(ancestor::script or ancestor::style or ancestor::noscript or ancestor::template)]"; // the words people can read
+
+function tidy(string $s, int $most = 90): string { return mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $s) ?? ''), 0, $most, '…', 'UTF-8'); }
+
+/* The full address of something on the page, without the part after #. */
+function resolve(string $to, array $page): string {
+    $to = preg_replace('/#.*/s', '', trim($to));
+    if ($to === '' || preg_match('#^(https?:)?//#i', $to) || $to[0] === '/') return $to === '' ? '' : absolute($to, $page);
+    if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $to)) return ''; // tel:, mailto:, data:
+    $dir = preg_replace('#[^/]*$#', '', parse_url($page['url'] ?? '', PHP_URL_PATH) ?: '/');
+    return "{$page['scheme']}://{$page['host']}" . $dir . preg_replace('#^\./#', '', $to);
+}
+
+/* Asks a few of the page's own links whether they still work, and a few pictures how big they are. Headers only, at most 7 seconds. */
+function look_around(array $page): array {
+    $x = read_html($page['body']);
+    $bare = fn(string $h): string => preg_replace('/^www\./', '', strtolower($h));
+    $links = $pictures = [];
+    foreach ($x->query('//a/@href') as $a) {
+        $u = resolve($a->nodeValue, $page);
+        if ($u !== '' && $bare((string) parse_url($u, PHP_URL_HOST)) === $bare($page['host']) && !preg_match('/log-?out|sign-?out|delete|remove|cart/i', $u) && $u !== ($page['url'] ?? '')) $links[$u] = tidy($a->ownerElement->textContent, 40);
+    }
+    foreach ($x->query('//img/@src') as $i) if (($u = resolve($i->nodeValue, $page)) !== '') $pictures[$u] = basename((string) parse_url($u, PHP_URL_PATH));
+    $end = microtime(true) + 7;
+    $r = ['links' => 0, 'broken' => [], 'pictures' => 0, 'bytes' => 0, 'big' => []];
+    foreach (array_slice($links, 0, 6, true) as $u => $name) {
+        if (microtime(true) > $end) break;
+        $h = try_fetch($u, true);
+        if (!$h) continue;
+        $r['links']++;
+        if (in_array($h['status'], [404, 410], true) && in_array(try_fetch($u)['status'] ?? 0, [404, 410], true)) $r['broken'][] = $name !== '' ? $name : (parse_url($u, PHP_URL_PATH) ?: $u); // some servers answer header requests wrongly
+    }
+    foreach (array_slice($pictures, 0, 8, true) as $u => $name) {
+        if (microtime(true) > $end) break;
+        $size = (int) (try_fetch($u, true)['headers']['content-length'] ?? 0);
+        if ($size < 1) continue;
+        $r['pictures']++;
+        $r['bytes'] += $size;
+        if ($size > 400000) $r['big'][] = tidy($name, 40) . ' (' . size_words($size) . ')';
+    }
+    return $r;
+}
+
+function size_words(int $bytes): string { return $bytes >= 1e6 ? round($bytes / 1e6, 1) . ' MB' : round($bytes / 1000) . ' KB'; }
+
+/* Every check: ok is true, false, or null when it could not be judged. weight orders the fixes. found is what we saw. */
+function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap, ?array $around = null): array {
     $html = $page['body'];
-    $utf8 = preg_match('//u', $html) ? '<?xml encoding="utf-8">' : '';
-    @$doc->loadHTML($utf8 . $html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
-    $x = new DOMXPath($doc);
+    $x = read_html($html);
     $lower = "translate(%s,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
     $meta = function (string $attr, string $name) use ($x, $lower): string {
         $n = $x->query('//meta[' . sprintf($lower, "@$attr") . "='$name']/@content")->item(0);
@@ -171,7 +221,7 @@ function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): a
     $forms = $count("//form[.//textarea or .//input[@type='email' or @type='tel']]");
 
     $words = '';
-    foreach ($x->query('//body//text()[not(ancestor::script or ancestor::style or ancestor::noscript)]') as $t) $words .= ' ' . $t->nodeValue;
+    foreach ($x->query(TALKS) as $t) $words .= ' ' . $t->nodeValue;
     // Pages drawn by JavaScript look empty from here, so what is missing can't be called missing.
     $drawnByJs = $len(trim(preg_replace('/\s+/u', ' ', $words) ?? '')) < 250 && $count('//script') > 0;
     $seen = fn(bool $ok): ?bool => $ok ? true : ($drawnByJs ? null : false);
@@ -188,20 +238,46 @@ function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): a
         || ($sitemap && $sitemap['status'] === 200 && preg_match('/<(urlset|sitemapindex)\b/i', $sitemap['body']));
 
     $c = [];
-    $add = function (string $area, ?bool $ok, int $weight, string $service, string $good, string $bad, string $why) use (&$c) {
-        $c[] = ['area' => $area, 'ok' => $ok, 'weight' => $weight, 'service' => $service, 'text' => $ok ? $good : $bad, 'why' => $ok ? '' : $why];
+    $add = function (string $area, ?bool $ok, int $weight, string $service, string $good, string $bad, string $why, string $found = '') use (&$c) {
+        $c[] = ['area' => $area, 'ok' => $ok, 'weight' => $weight, 'service' => $service, 'text' => $ok ? $good : $bad, 'why' => $ok ? '' : $why, 'found' => $found];
     };
+    $texts = fn(string $q, int $most): array => array_values(array_filter(array_map(fn($n) => tidy($n->textContent, 60), array_slice(iterator_to_array($x->query($q)), 0, $most)), fn($s) => $s !== ''));
+    $quote = fn(array $list): string => $list ? '"' . implode('", "', $list) . '"' : '';
 
-    $add('Speed', $page['wait'] < 0.8, $page['wait'] > 2 ? 85 : 60, 'websites', "Answers quickly ($wait)", "Slow to answer ($wait)", 'Visitors wait this long before anything appears. Under 0.8 seconds is a good target.');
+    $add('Speed', $page['wait'] < 0.8, $page['wait'] > 2 ? 85 : 60, 'websites', "Server answered in $wait", "Server took $wait to answer", 'Visitors wait this long before anything appears. Under 0.8 seconds is a good target.');
     $add('Speed', !empty($page['headers']['content-encoding']) || strlen($html) < 2000, 45, 'websites', 'Page is compressed', 'Page is not compressed', 'Turning on compression makes the same page download faster.');
     $add('Speed', $slowScripts <= 3, 40, 'websites', 'Few scripts hold the page up', "$slowScripts scripts hold the page up", 'The browser must load these before it can show the page.');
+    if ($around && $around['pictures']) $add('Speed', !$around['big'], 58, 'websites', 'Pictures are a good size', count($around['big']) . ' very large picture' . (count($around['big']) === 1 ? '' : 's'), 'Large pictures make people on mobile data wait. Aim for under 400 KB each.', $around['big'] ? implode(', ', array_slice($around['big'], 0, 3)) : "{$around['pictures']} pictures we asked about: " . size_words($around['bytes']) . ' together');
 
     $add('Google basics', !$hidden && !$blocked, 100, 'seo', 'Google is allowed to list the page', 'Google is told not to list the page', $hidden ? 'A "noindex" setting keeps the page out of search results.' : 'The robots.txt file blocks the whole site.');
-    $add('Google basics', $tl >= 15 && $tl <= 65, $tl ? 55 : 90, 'seo', 'Page title is a good length', $tl ? "Page title is too " . ($tl < 15 ? 'short' : 'long') . " ($tl characters)" : 'Page title is missing', 'The title is the headline people see on Google. Aim for 15 to 65 characters.');
-    $add('Google basics', $dl >= 50 && $dl <= 170, $dl ? 50 : 75, 'seo', 'Page description is a good length', $dl ? "Page description is too " . ($dl < 50 ? 'short' : 'long') . " ($dl characters)" : 'Page description is missing', 'Google often shows this under your title. Aim for 50 to 170 characters.');
-    $add('Google basics', $seen($h1 === 1), 48, 'content', 'One clear main heading', $h1 ? "$h1 main headings" : ($drawnByJs ? 'Main heading: could not tell' : 'No main heading found'), $h1 || !$drawnByJs ? 'One main heading tells people and Google what the page is about.' : $unsure);
-    $add('Google basics', $noAlt === 0 ? ($imgs || !$drawnByJs ? true : null) : false, 42, 'seo', $imgs ? 'Images have descriptions' : 'No images without descriptions', $noAlt ? "$noAlt of $imgs images have no description" : 'Image descriptions: could not tell', $noAlt ? 'Descriptions help Google Images and people who use screen readers.' : $unsure);
+    $add('Google basics', $tl >= 15 && $tl <= 65, $tl ? 55 : 90, 'seo', 'Page title is a good length', $tl ? "Page title is too " . ($tl < 15 ? 'short' : 'long') . " ($tl characters)" : 'Page title is missing', 'The title is the headline people see on Google. Aim for 15 to 65 characters.', $tl ? $quote([tidy($title, 110)]) : '');
+    $add('Google basics', $dl >= 50 && $dl <= 170, $dl ? 50 : 75, 'seo', 'Page description is a good length', $dl ? "Page description is too " . ($dl < 50 ? 'short' : 'long') . " ($dl characters)" : 'Page description is missing', 'Google often shows this under your title. Aim for 50 to 170 characters.', $dl ? $quote([tidy($desc, 150)]) : '');
+    $add('Google basics', $seen($h1 === 1), 48, 'content', 'One clear main heading', $h1 ? "$h1 main headings" : ($drawnByJs ? 'Main heading: could not tell' : 'No main heading found'), $h1 || !$drawnByJs ? 'One main heading tells people and Google what the page is about.' : $unsure, $quote($texts('//h1', 3)));
+    $add('Google basics', $noAlt === 0 ? ($imgs || !$drawnByJs ? true : null) : false, 42, 'seo', $imgs ? 'Images have descriptions' : 'No images without descriptions', $noAlt ? "$noAlt of $imgs images have no description" : 'Image descriptions: could not tell', $noAlt ? 'Descriptions help Google Images and people who use screen readers.' : $unsure, $noAlt ? implode(', ', array_filter(array_map(fn($n) => tidy(basename((string) parse_url($n->nodeValue, PHP_URL_PATH)), 40), array_slice(iterator_to_array($x->query('//img[not(@alt)]/@src')), 0, 3)))) : '');
     $add('Google basics', (bool) $hasMap, 35, 'seo', 'Sitemap found', 'No sitemap in the usual places', 'A sitemap helps Google find all your pages.');
+
+    $types = [];
+    foreach ($x->query('//script[@type="application/ld+json"]') as $s) if (preg_match_all('/"@type"\s*:\s*"([A-Za-z]{2,40})"/', $s->textContent, $m)) $types = [...$types, ...$m[1]];
+    $types = array_values(array_unique($types));
+    $add('Google basics', (bool) $types, 30, 'seo', 'Business details written for Google', 'No business details written for Google', 'Hidden labels can tell Google your name, address, phone and opening hours.', implode(', ', array_slice($types, 0, 5)));
+    $canonical = resolve((string) $x->query("//link[@rel='canonical']/@href")->item(0)?->nodeValue, $page);
+    $other = $canonical !== '' ? (string) parse_url($canonical, PHP_URL_HOST) : '';
+    if ($other !== '' && preg_replace('/^www\./', '', strtolower($other)) !== preg_replace('/^www\./', '', $page['host'])) $add('Google basics', false, 88, 'seo', '', 'Google is sent to a different website', 'The page says another address is the real one, so Google may list that one.', $other);
+
+    $heads = $x->query('//h1|//h2|//h3|//h4');
+    $jump = '';
+    $last = 0;
+    foreach ($heads as $h) { $level = (int) $h->nodeName[1]; if ($last && $level > $last + 1 && $jump === '') $jump = '"' . tidy($h->textContent, 60) . '"'; $last = $level; }
+    $number = preg_match_all('/[\p{L}\p{N}][\p{L}\p{M}\p{N}\'’-]*/u', $words) ?: 0;
+    $about = $quote($texts('//h2', 4));
+    $add('Content', $seen($number >= 200), 46, 'content', "Enough to read ($number words)", $drawnByJs ? 'Amount of text: could not tell' : "Very little to read ($number words)", $drawnByJs ? $unsure : 'People and Google need a few paragraphs about what you do, where you are and who you help.');
+    $add('Content', $seen($heads->length >= 3), 36, 'content', "Text is split under $heads->length headings", $drawnByJs ? 'Headings: could not tell' : 'Few headings to guide the reader', $drawnByJs ? $unsure : 'Most people skim. Headings help them find the part they need.', $about);
+    if ($jump !== '') $add('Content', false, 22, 'content', '', 'Headings skip a level', 'Screen readers use the order of headings like a table of contents.', "The jump is at $jump");
+    if (preg_match_all('/(?:©|\(c\)|copyright)[^\d]{0,30}((?:19|20)\d\d)(?:\s*[-–]\s*((?:19|20)\d\d))?/iu', $words, $m, PREG_SET_ORDER)) {
+        $year = max(array_map(fn($y) => (int) ($y[2] ?? $y[1]), $m));
+        if ($year < (int) date('Y') - 1) $add('Content', false, 34, 'content', '', "The page still says $year", 'An old year makes people wonder if you are still open.', tidy($m[0][0], 60));
+    }
+    if ($around && $around['links']) $add('Content', !$around['broken'], 70, 'websites', "The {$around['links']} links we tried work", count($around['broken']) . " of {$around['links']} links we tried " . (count($around['broken']) === 1 ? 'is' : 'are') . ' broken', 'People who tap it reach an error page and may leave.', $quote(array_slice($around['broken'], 0, 3)));
 
     $add('Phones', (bool) preg_match('/width\s*=\s*device-width|initial-scale\s*=\s*1(\.0*)?\s*(,|;|$)/', $viewport), 95, 'websites', 'Set up for phone screens', 'Not set up for phone screens', 'Phones will show a tiny desktop page that people must zoom.');
     $add('Phones', !preg_match('/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0*)?\s*(,|$)/', $viewport), 38, 'websites', 'People can zoom in', 'Zooming is switched off', 'People with weaker eyesight need to zoom.');
@@ -210,6 +286,13 @@ function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): a
     $add('Contact', $seen($tap > 0 || $forms > 0 || $count("//a[contains(" . sprintf($lower, '@href') . ",'contact')]") > 0), 78, 'websites', 'Clear way to get in touch', $drawnByJs ? 'Way to get in touch: could not tell' : 'No contact form or contact page link', $drawnByJs ? $unsure : 'Interested visitors have no obvious next step.');
     $add('Sharing', $meta('property', 'og:image') !== '', 44, 'social', 'Has a picture for shared links', 'No picture for shared links', 'Links shared on WhatsApp or Facebook may look plain without one.');
 
+    $social = [];
+    foreach (['facebook.com' => 'Facebook', 'instagram.com' => 'Instagram', 'youtube.com' => 'YouTube', 'linkedin.com' => 'LinkedIn', 'x.com' => 'X', 'twitter.com' => 'X'] as $site => $name)
+        if ($count("//a[contains(@href,'//$site/') or contains(@href,'.$site/')]")) $social[$name] = $name;
+    $add('Sharing', $seen((bool) $social), 20, 'social', 'Links to your social pages', $drawnByJs ? 'Social links: could not tell' : 'No links to social pages', $drawnByJs ? $unsure : 'If you have a Facebook or Instagram page, link to it so visitors can follow you.', implode(', ', $social));
+    $lang = tidy((string) $x->query('/html/@lang')->item(0)?->nodeValue, 20);
+    $add('Phones', $lang !== '', 18, 'websites', 'The page says which language it is in', 'The page doesn\'t say which language it is in', 'Phones use this to read the page aloud and to offer a translation.', $lang);
+
     $add('Safety', $secure, 98, 'websites', 'Secure connection works', $page['badCert'] ? 'Security certificate has a problem' : 'No secure connection (https)', 'Browsers warn visitors that the site is not secure.');
     if ($page['scheme'] === 'https') $add('Safety', $toHttps, 52, 'websites', 'Old http links move to https', $toHttps === null ? 'Could not test old http links' : 'Old http links stay insecure', $toHttps === null ? 'The plain http address did not answer.' : 'People using an old link land on the insecure version.');
     return $c;
@@ -217,10 +300,8 @@ function analyse(array $page, ?array $plain, ?array $robots, ?array $sitemap): a
 
 /* A short piece of the page's own words, so the AI (ask.php) can tell what the business is. */
 function gist(string $html): string {
-    $doc = new DOMDocument();
-    @$doc->loadHTML((preg_match('//u', $html) ? '<?xml encoding="utf-8">' : '') . $html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
     $words = '';
-    foreach ((new DOMXPath($doc))->query('//title//text() | //meta[@name="description"]/@content | //body//text()[not(ancestor::script or ancestor::style or ancestor::noscript)]') as $t) $words .= ' ' . $t->nodeValue;
+    foreach (read_html($html)->query('//title//text() | //meta[@name="description"]/@content | //body//text()[not(ancestor::script or ancestor::style or ancestor::noscript)]') as $t) $words .= ' ' . $t->nodeValue;
     return mb_substr(trim(preg_replace('/\s+/u', ' ', $words) ?? ''), 0, 900);
 }
 
@@ -240,7 +321,7 @@ $say = [
     'address' => [400, 'That doesn\'t look like a public website address. Try something like example.com.'],
     'notfound' => [422, 'We couldn\'t find that website. Please check the spelling.'],
     'slow' => [422, 'That website took too long to answer, so we stopped. Please try again later.'],
-    'unreachable' => [422, 'We couldn\'t connect to that website. It may be down or refusing automatic visits.'],
+    'unreachable' => [422, 'We couldn\'t connect to that website. It may be down, or it may refuse automatic visits. If it opens for you, ask us and we\'ll look at it by hand.'],
     'redirects' => [422, 'That website keeps redirecting, so we couldn\'t reach a page.'],
 ];
 $deadline = microtime(true) + TIME_BUDGET;
@@ -249,14 +330,14 @@ try {
     if ($typed === '' || strlen($typed) > 500) throw new Stop('address');
     $start = $hasScheme ? $typed : "https://$typed";
     split_url($start);
-    if (!allow_visitor('check', PER_VISITOR, PER_SITE, WINDOW)) reply(429, ['error' => 'That\'s a lot of checks in a short time. Please try again in about ten minutes.']);
+    if (!allow_visitor('check', PER_VISITOR, PER_SITE, WINDOW)) reply(429, ['error' => 'You\'ve used our free checks for now. Nothing is wrong with the website. Please try again in about ten minutes.']);
 
     try { $page = open_page($start); }
     catch (Stop $e) {
         if ($hasScheme || $e->getMessage() !== 'unreachable') throw $e;
         $page = open_page("http://$typed"); // no https at all: check the plain version and say so
     }
-    if ($page['status'] >= 400) reply(422, ['error' => "That website answered with an error ({$page['status']}). It may be blocking automatic visits, so we can't judge it fairly."]);
+    if ($page['status'] >= 400) reply(422, ['error' => in_array($page['status'], [401, 403, 406, 429, 503], true) ? "That website doesn't let automatic checks in (error {$page['status']}). That is its own safety setting, not a fault we found. Ask us and we'll look at it by hand." : "That website answered with an error ({$page['status']}), so there is no page to check. Is the address right?"]);
     if (!str_contains(strtolower($page['headers']['content-type'] ?? 'text/html'), 'html') || trim($page['body']) === '') reply(422, ['error' => 'That address didn\'t return a web page we can read.']);
 
     $root = "{$page['scheme']}://{$page['host']}";
@@ -265,6 +346,7 @@ try {
         $page['scheme'] === 'https' ? try_fetch("http://{$page['host']}/") : null,
         try_fetch("$root/robots.txt"),
         try_fetch("$root/sitemap.xml"),
+        look_around($page),
     );
     reply(200, ['site' => $page['host'], 'scheme' => $page['scheme'], 'checks' => $checks, 'page' => gist($page['body'])]);
 } catch (Stop $e) {

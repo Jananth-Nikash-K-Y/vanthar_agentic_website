@@ -101,7 +101,7 @@
   });
 
   function show({ site, scheme, checks, page }, url) {
-    report = { site, page, checks: checks.map((c) => ({ ok: c.ok, text: c.text })) };
+    report = { site, page, checks: checks.map((c) => ({ ok: c.ok, text: c.text, found: c.found })) };
     const judged = checks.filter((c) => c.ok !== null);
     const fixes = checks.filter((c) => c.ok === false).sort((a, b) => b.weight - a.weight);
 
@@ -117,6 +117,7 @@
         const row = el('li', '', 'health__row');
         row.dataset.ok = String(c.ok);
         row.append(el('span', `${t(c.ok ? 'Good' : c.ok === null ? 'Not sure' : 'To fix')}: `, 'visually-hidden'), t(c.text));
+        if (c.found) row.append(el('span', c.found, 'health__found'));
         list.append(row);
       }
       li.append(list);
@@ -132,6 +133,7 @@
         const a = el('a', '', 'service-link');
         a.href = `services#${c.service}`;
         a.append(el('strong', t(c.text)), el('span', t(c.why)));
+        if (c.found) a.append(el('span', `We saw: ${c.found}`, 'health__found'));
         li.append(a);
         steps.append(li);
       }

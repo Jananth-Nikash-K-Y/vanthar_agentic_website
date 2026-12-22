@@ -1,66 +1,48 @@
 <?php
-/* VanaThar Digital: client login and the client's own numbers.
-   GET                       → {"name", "start", "phone": [...], "computer": [...], "enquiries": [...], "reports": [...], "requests": [...]}, or 401 when not logged in
-   GET ?pdf=<report>         → that monthly report's PDF, only for the client it belongs to
-   GET ?page=<page>          → one page of a report as a picture, only for the client it belongs to
-   POST {"ask","body"}       → {"requests": [...]}, a suggestion or problem from a logged-in client
-   POST {"login","password"} → {"ok": true}, or 401
-   POST {"logout": true}     → {"ok": true}
-   Clients are added on the admin page (admin.php) or with tools/client.php; nobody can sign up here. */
+/* VanaThar Digital: a logged-in client's own numbers. Logging in and out is in auth.php.
+   The client always comes from the login, never from the address or the request.
+   GET               → {"name", "start", "phone": [...], "computer": [...], "enquiries": [...], "months": [...], "report": {"now", "before"} or null, "requests": [...]}, or 401
+   GET ?month=2026-11 → {"now", "before"}, one published month and the one before it
+   GET ?pdf=<report> → that report's full file      GET ?page=<page> → one page of an older report as a picture
+   POST {"ask","body"}  → {"requests": [...]}, a suggestion or problem
+   POST {"question"}    → {"answer", "from": [{"month", "page", "report", "file"}]}, from the client's own published reports */
 declare(strict_types=1);
 require __DIR__ . '/common.php';
-require __DIR__ . '/db.php';
+require __DIR__ . '/data.php';
 
 json_headers();
 login_cookie('vanathar');
-
-/* The client who is logged in. Anyone else gets a 401. */
-function client_now(): array {
-    if (!isset($_COOKIE[session_name()])) reply(401, ['error' => 'Please log in.']);
-    session_start();
-    $c = run('SELECT id, name, pass_hash FROM clients WHERE id = ? AND active = 1', [$_SESSION['client'] ?? 0])->fetch();
-    // a new password or a switched-off login ends every open session
-    if (!$c || !hash_equals($_SESSION['key'] ?? '', hash('sha256', $c['pass_hash']))) { log_out(); reply(401, ['error' => 'Please log in.']); }
-    session_write_close(); // a long download must not hold up the page
-    return $c;
-}
-
 try {
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $c = client_now();
+    $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+    if ($post && !from_our_page() || !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) reply(403, ['error' => 'Use the report page.']);
+    $u = who_is_in(['client']);
+    $id = $u['client_id'];
+    $q = fn(string $k): string => is_string($_GET[$k] ?? null) ? $_GET[$k] : '';
+    if (!$post) {
         if (isset($_GET['page'])) {
-            $page = run('SELECT p.id FROM pages p JOIN reports r ON r.id = p.report_id WHERE p.id = ? AND r.client_id = ?', [(int) $_GET['page'], $c['id']])->fetchColumn();
+            $page = run("SELECT p.id FROM pages p JOIN reports r ON r.id = p.report_id WHERE p.id = ? AND r.client_id = ? AND r.state = 'published'", [(int) $q('page'), $id])->fetchColumn();
             send_jpeg($page ? "g$page.jpg" : 'none');
         }
         if (isset($_GET['pdf'])) {
-            $r = run('SELECT id, month FROM reports WHERE id = ? AND client_id = ?', [(int) $_GET['pdf'], $c['id']])->fetch();
-            $pdf = $r ? stored("r$r[id].pdf") : '';
-            if (!$r || !is_file($pdf)) reply(404, ['error' => 'That report isn\'t here.']);
-            while (ob_get_level()) ob_end_clean();
-            header('Content-Type: application/pdf');
-            header('Content-Length: ' . filesize($pdf));
-            header("Content-Disposition: inline; filename=\"report-$r[month].pdf\"");
-            readfile($pdf);
-            exit;
+            $r = run("SELECT id, month, file_type FROM reports WHERE id = ? AND client_id = ? AND state = 'published'", [(int) $q('pdf'), $id])->fetch();
+            $r ? send_report($r) : reply(404, ['error' => 'That report isn\'t here.']);
         }
-        reply(200, ['name' => $c['name']] + client_days($c['id']) + ['reports' => client_reports($c['id']), 'requests' => client_requests($c['id'])]);
+        if (isset($_GET['month'])) reply(200, published_report($id, $q('month')) ?? reply(404, ['error' => 'That report isn\'t here.']));
+        $months = published_months($id);
+        $c = client_row($id);
+        reply(200, ['name' => $c['name'], 'kind' => $c['kind']] + client_days($id) + ['months' => $months, 'report' => $months ? published_report($id, $months[0]) : null, 'requests' => client_requests($id)]);
     }
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !from_our_page()) reply(403, ['error' => 'Use the login page.']);
     $in = json_decode((string) file_get_contents('php://input', length: 8000), true);
-    if (!empty($in['logout'])) { session_start(); log_out(); reply(200, ['ok' => true]); }
     if (is_string($in['ask'] ?? null) && is_string($in['body'] ?? null)) {
-        $c = client_now();
-        add_request($c['id'], $in['ask'], $in['body']);
-        reply(200, ['requests' => client_requests($c['id'])]);
+        add_request($id, $in['ask'], $in['body']);
+        reply(200, ['requests' => client_requests($id)]);
     }
-    if (!is_array($in) || !is_string($in['login'] ?? null) || !is_string($in['password'] ?? null)) reply(400, ['error' => 'Type your name and password.']);
-    if (!allow_visitor('login', 10, 200, 900)) reply(429, ['error' => 'Too many tries. Please wait 15 minutes.']);
-    $c = find_client(trim($in['login']), $in['password']);
-    if (!$c) reply(401, ['error' => 'That name or password isn\'t right.']);
-    session_start();
-    session_regenerate_id(true);
-    $_SESSION = ['client' => $c['id'], 'key' => hash('sha256', $c['pass_hash'])];
-    reply(200, ['ok' => true]);
+    if (is_string($in['question'] ?? null)) {
+        if (!allow_visitor('question', 30, 500, 86400)) reply(429, ['error' => 'That\'s many questions for one day. Please ask us on WhatsApp.']);
+        require __DIR__ . '/reading.php';
+        reply(200, answer_client($id, $in['question']));
+    }
+    reply(400, ['error' => 'Unknown action.']);
 } catch (PDOException $e) {
     error_log('client.php: ' . $e->getMessage());
     reply(503, ['error' => 'We can\'t open this right now. Please try again soon.']);

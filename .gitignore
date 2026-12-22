@@ -10,3 +10,5 @@ __pycache__/
 /vanathar.db*
 # Report PDFs and blog photos added on the admin page
 /vanathar-files/
+# The database password. config.example.php shows what goes in it
+/config.php

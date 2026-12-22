@@ -1,5 +1,5 @@
 /* The demo opens with one tap and protects nothing: the report holds public and sample numbers.
-   Client logins are checked on the server (api/client.php). Never put a real name or password in this file. */
+   Client logins are checked on the server (api/auth.php). Never put a real name or password in this file. */
 (() => {
   const out = document.querySelector('[data-out]');
   const t = window.t || ((s) => s);
@@ -16,7 +16,7 @@
     e.preventDefault();
     button.disabled = true;
     error.textContent = '';
-    const r = await fetch('api/client.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: AbortSignal.timeout(15000) })
+    const r = await fetch('api/auth.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'login', area: 'client', ...Object.fromEntries(new FormData(form)) }), signal: AbortSignal.timeout(15000) })
       .then((r) => r.json()).catch(() => ({}));
     button.disabled = false;
     if (r.ok) {

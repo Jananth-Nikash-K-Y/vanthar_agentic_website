@@ -3,7 +3,7 @@
    /blog → newest posts, then the guides · /blog?page=2 → older posts · /blog/<slug> → one post · blog.php?photo=<id> → its photo
    If the database can't be opened, /blog still shows blog.html as it is. */
 declare(strict_types=1);
-require __DIR__ . '/api/db.php';
+require __DIR__ . '/api/data.php';
 
 const PER_PAGE = 12;
 
