@@ -73,7 +73,7 @@ ok(clean_steps(['steps' => []], 'en') === null && clean_steps(null, 'en') === nu
 ok(clean_answer('We help people near you find you.', 'en') !== null, 'clean answer');
 foreach (['It costs Rs. 500.', 'We guarantee it.', 'See www.x.com', '', str_repeat('a', 601)] as $bad) ok(clean_answer($bad, 'en') === null, 'bad answer refused');
 ok(clean_answer('Hello', 'ta') === null && clean_answer('Hello', 'hi') === null, 'answer in the wrong language refused');
-ok(report_text(['site' => 'a.com', 'checks' => [['ok' => false, 'text' => 'No sitemap']], 'page' => 'Bread']) === "Website: a.com\nCheck results:\nTO FIX: No sitemap\nWords on the page: \"\"\"Bread\"\"\"", 'check result for the AI');
+ok(report_text(['site' => 'a.com', 'checks' => [['ok' => false, 'text' => 'No sitemap']], 'page' => 'Bread']) === "Website: a.com\n\nProblems found:\n- No sitemap\n\nWorking well:\n- nothing\n\nNot sure:\n- nothing\n\nWords on the page: \"\"\"Bread\"\"\"", 'check result for the AI');
 foreach ([null, 'x', [], ['site' => 'a.com', 'checks' => []], ['site' => 'a.com', 'checks' => ['x']], ['site' => [], 'checks' => [['text' => 'x']]], ['site' => 'a', 'checks' => array_fill(0, 46, ['text' => 'x'])]] as $bad) ok(report_text($bad) === null, 'odd check result refused');
 ok(gist('<title>Shop</title><body><script>bad()</script><p>Fresh bread</p></body>') === 'Shop Fresh bread', 'page words without scripts');
 echo "$n checks passed with the helper\n";

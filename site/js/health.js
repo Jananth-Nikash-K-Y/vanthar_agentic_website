@@ -162,6 +162,7 @@
     const url = input.value.trim();
     if (!/^\S+\.\S{2,}$/.test(url)) return invalid('Please enter a website address, like example.com.');
     invalid('');
+    input.blur(); // closes the phone keyboard, which would cover the result
     button.disabled = true;
     box.dataset.state = 'thinking';
     status.textContent = t('One moment');

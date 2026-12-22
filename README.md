@@ -2,7 +2,7 @@
 
 The website of VanaThar Digital: digital marketing for schools, colleges, hospitals, workshops, jewellers and shops across India.
 
-**Live:** [vanathar.com](https://vanathar.com) · **Release:** R2.0 (22 December 2026)
+**Live:** [vanathar.com](https://vanathar.com) · **Release:** R2.0.1 (22 December 2026)
 
 Plain HTML, CSS and JavaScript, plus small PHP files and a MySQL (MariaDB) database on the server. No framework, no build step, no CDN, no trackers.
 
@@ -132,6 +132,7 @@ Tests for the server files: `php tools/test_check.php`. The database part runs w
 | R1.5 | 22 December 2026 | Speak button stops by itself and ignores silence, new logo text, Blog in the toolbar, AI part higher, one problem at a time, full report pages on the client's page, client messages, report mails, achievements, Google's test (needs a key) |
 | R1.5.1 | 22 December 2026 | New home page words, eight services with design added, experience and team, six common questions, call button, opening hours |
 | R2.0 | 22 December 2026 | MySQL database, logins with roles and password reset, team area, reports read from PDF and Word files with a check by a person, new client page with sources and questions, AI chat that needs a Confirm (off until switched on), change log, daily backup, deeper website check |
+| R2.0.1 | 22 December 2026 | Phone keyboard closes when the website check starts, clearer AI wording in the check |
 
 ## Still to do
 

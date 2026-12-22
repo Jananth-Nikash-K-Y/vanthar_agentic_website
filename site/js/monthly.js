@@ -116,6 +116,7 @@
     e.preventDefault();
     const button = question.querySelector('[type="submit"]'), asked = question.elements.question.value.trim();
     if (!asked) return;
+    question.elements.question.blur(); // closes the phone keyboard
     button.disabled = true;
     reply.hidden = false;
     reply.textContent = 'One moment';
