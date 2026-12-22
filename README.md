@@ -2,7 +2,7 @@
 
 The website of VanaThar Digital: digital marketing for schools, colleges, hospitals, workshops, jewellers and shops across India.
 
-**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.5 (22 December 2026)
+**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.5.1 (22 December 2026)
 
 Plain HTML, CSS and JavaScript, plus a few small PHP files and one SQLite file on the server. No build step, no CDN, no trackers.
 
@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript, plus a few small PHP files and one SQLite file o
 - **Scroll film:** a desert turns into a forest as you scroll. 4K on large screens with fast internet; smaller clips or still pictures on phones and slow lines.
 - **How we work:** four glasses fill by themselves, each with a small picture of that step. Nothing to tap.
 - **What happens when people can't find you:** one problem at a time, 10 seconds each, with a pause button. Five real figures, each with its source, what we do and a way to start.
+- **Experience and questions:** who is behind VanaThar, and six common questions that open with a tap.
 - **Growing forest:** a drawn desert grows into a forest, slowly, from right to left.
 - **[Sample website](https://vanathar.com/sample):** pick a school, clinic, jeweller or shop, type a name, and tap six tips. The business is made up.
 - **[Login](https://vanathar.com/login) and demo report:** a garden of visits, real public visitor numbers, a live speed test and three next steps. Made-up parts are marked "Sample". Clients can log in to see their own numbers.
@@ -109,6 +110,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | R1.3.2 | 21 December 2026 | English only, client login and admin page, questions about the report, "How we work" without taps, shorter Services and About pages, closing picture fixed |
 | R1.4 | 21 December 2026 | One owner login with ID and password, monthly client reports with a card for each place and the PDF, daily blog written from the admin page |
 | R1.5 | 22 December 2026 | Speak button stops by itself and ignores silence, new logo text, Blog in the toolbar, AI part higher, one problem at a time, full report pages on the client's page, client messages, report mails, achievements, Google's test (needs a key) |
+| R1.5.1 | 22 December 2026 | New home page words, eight services with design added, experience and team, six common questions, call button, opening hours |
 
 ## Still to do
 

@@ -48,7 +48,7 @@
     }
     const said = (name) => form.querySelector(`[name="${name}"]:checked`)?.labels[0].textContent.trim();
     const message = [t('Hello VanaThar Digital, I need help.'), [said('business'), said('goal')].filter(Boolean).join(' · '), own.value.trim(), ...steps.map((s, i) => `${i + 1}. ${s.title}`)].filter(Boolean).join('\n');
-    const share = el('a', t('Send on WhatsApp'), 'btn btn--primary');
+    const share = el('a', t('Send this plan on WhatsApp'), 'btn btn--primary');
     share.href = `${document.querySelector('.site-footer [data-wa]').href.split('?')[0]}?text=${encodeURIComponent(message)}`;
     share.target = '_blank';
     share.rel = 'noopener';

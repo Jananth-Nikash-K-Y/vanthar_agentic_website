@@ -331,6 +331,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
   vertical-align: 0.25em;
 }
 .process__step > div:last-child p { color: var(--ink-muted); }
+.process__example { max-width: 46rem; margin-top: var(--space-6); color: var(--ink-muted); }
 .process__go { margin-top: var(--space-6); }
 .scene { position: relative; width: 100%; max-width: 17rem; margin-inline: auto; font-size: 0.95rem; line-height: 1.4; }
 .scene--chat, .scene--plan { display: grid; gap: var(--space-2); }
@@ -375,6 +376,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .people p { overflow-wrap: anywhere; }
 
 /* ---------- Where we work ---------- */
+.service-all { margin-top: var(--space-6); }
 .places { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); }
 .places p { font-size: var(--text-lg); color: var(--sand-light); }
 
@@ -386,6 +388,18 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .ai__card h3 { font-size: var(--text-h3); }
 .ai__card p { color: var(--ink-muted); }
 .ai__card .btn { margin-top: var(--space-3); }
+
+.team__promise { margin-top: var(--space-7); font-size: 1.15rem; }
+
+/* ---------- Questions people ask ---------- */
+.faq { max-width: 46rem; }
+.faq details { border-top: 1px solid var(--line-strong); }
+.faq details:last-child { border-bottom: 1px solid var(--line-strong); }
+.faq summary { min-height: 44px; padding-block: var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); cursor: pointer; font-size: 1.1rem; font-weight: 600; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--sand); font-size: 1.6rem; line-height: 1; }
+.faq [open] summary::after { content: "–"; }
+.faq p { padding-bottom: var(--space-5); color: var(--ink-muted); }
 
 /* ---------- What happens when people can't find you: fact, source, our fix ---------- */
 .struggles { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }

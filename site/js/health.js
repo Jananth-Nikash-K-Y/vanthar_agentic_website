@@ -48,7 +48,7 @@
   /* Google's own test (api/lighthouse.php). Slow, so the quick check shows first. Without a key none of this shows. */
   const google = fetch('api/lighthouse.php').then((r) => r.json()).then((d) => !!d.on).catch(() => false);
   const NAMES = { speed: 'Speed on a phone', search: 'Ready for Google search', easy: 'Easy for everyone to use', safe: 'Safe and up to date' };
-  google.then((on) => { if (on) document.getElementById('health-hint').textContent = 'We don\'t save it. Google tests it for us.'; });
+  google.then((on) => { if (on) document.getElementById('health-hint').textContent = 'Google tests it for us.'; });
 
   async function lighthouse(url) {
     const mine = report;
