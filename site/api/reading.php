@@ -341,8 +341,14 @@ function answer_client(int $client, string $question): array {
     foreach (known_names($client) as $written => $name) {
         if (!preg_match('/(?<!\p{L})' . preg_quote((string) $written, '/') . '(?!\p{L})/u', $low) || $chosen && !in_array($name, $chosen, true)) continue;
         $lines = $from = [];
-        foreach (array_slice(published_months($client), 0, 3) as $m) foreach (published_report($client, $m)['now']['places'] as $p) foreach ($p['numbers'] as $n) if ($n['name'] === $name) $lines[] = month_name($m) . ", $p[name]: " . show_value($n['value'], $n['unit']) . '.';
-        if ($lines) return ['answer' => (LABELS[$name] ?? $name) . '. ' . implode(' ', array_slice($lines, 0, 12)), 'ai' => false, 'from' => []];
+        foreach (array_slice(published_months($client), 0, 3) as $m) {
+            $now = published_report($client, $m)['now'];
+            foreach ($now['places'] as $p) foreach ($p['numbers'] as $n) if ($n['name'] === $name) {
+                $lines[] = month_name($m) . ", $p[name]: " . show_value($n['value'], $n['unit']) . '.';
+                if ($n['page'] && $now['file']) $from["$m $n[page]"] = ['month' => $m, 'page' => $n['page'], 'report' => $now['id'], 'file' => $now['file']];
+            }
+        }
+        if ($lines) return ['answer' => (LABELS[$name] ?? $name) . '. ' . implode(' ', array_slice($lines, 0, 12)), 'ai' => false, 'from' => array_values(array_slice($from, 0, 3))];
     }
     if ($parts) return ['answer' => 'This part of your report fits best: "' . mb_substr(tidy_words($parts[0]['body']), 0, 300) . '"', 'ai' => false, 'from' => [$source($parts[0])]];
     return ['answer' => 'We couldn\'t find that in your reports. Please ask us on WhatsApp.', 'ai' => false, 'from' => []];

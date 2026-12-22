@@ -1,77 +1,72 @@
-# AGENT.md: the client database
+# AGENT.md: the database, logins and reports
 
-For any AI assistant or person who works on the backend. Read this before touching `site/api/db.php`, `site/api/client.php`, `site/api/admin.php`, `site/blog.php` or `tools/client.php`.
+For any AI assistant or person who works on the backend. Read this before touching `site/api/` (except `ask.php`, `check.php`, `lighthouse.php` and `report.php`), `site/team/` or `tools/client.php`.
 
 ## What it is
 
-One SQLite file, `vanathar.db`. There is no database server, framework or package to install.
+One MySQL (MariaDB) database for all clients. Each row belongs to one client, and every question to the database names that client. There is no framework or package to install.
 
-| Where | Path |
+The private folder is one level **above** the website folder (`public_html`), never inside it:
+
+| In the private folder | What it is |
 |---|---|
-| Local | `vanthar/vanathar.db` (ignored by git) |
-| Live server | next to `public_html`, never inside it (the same place as `groq.key`) |
+| `config.php` | Database name, user and password. Made from `config.example.php` |
+| `groq.key`, `google.key` | Keys for the AI and for Google's test |
+| `admin.key` | The first admin's ID and password, in two lines |
+| `vanathar-files/` | `r<report id>.pdf` or `.docx`, `g<page id>.jpg` (pages of older reports), `p<post id>.jpg` (blog photos) |
+| `backups/` | One copy of the database for each day, the newest 14 |
+| `vanathar.db` | The old SQLite file from before R2.0. Copied into MySQL once, only read, kept as a backup |
 
-`db()` in `site/api/db.php` opens the file and creates the tables on first use.
+For tests, `VANATHAR_PRIVATE` can name another private folder. A site in a folder called `preview` uses `vanathar-staging`, next to `public_html`, so the preview never touches live data.
+
+## Files
 
 | File | Job |
 |---|---|
-| `site/api/db.php` | Tables and queries |
-| `site/api/client.php` | Login, logout, and the client's own numbers, monthly reports and PDFs |
-| `site/api/admin.php` | The admin page's jobs: clients, passwords, numbers, monthly reports, blog posts, client messages, achievements and report mails |
-| `site/api/wins.php` | The achievements everyone may see on the home page |
-| `site/blog.php` | The public blog: `blog.html` with the posts added |
-| `tools/client.php` | The same jobs in a terminal. Never uploaded into `public_html` |
+| `db.php` | Connection, tables (`TABLES`), the one-time copy from `vanathar.db` |
+| `users.php`, `auth.php` | Passwords (Argon2id), sessions, roles, password reset, change log |
+| `data.php` | Clients, reports, numbers, visits, messages, blog, achievements |
+| `client.php` | What a logged-in client may read |
+| `team.php` | What the team area may read and do |
+| `reading.php` | From a file to numbers with a page, search, answers |
+| `chat.php` | The team chat and its fixed tools |
+| `ai.php` | The only file that talks to Groq: limits, saved answers, hiding private details |
+| `backup.php` | Daily copy and putting a copy back |
 
 ## Tables
 
-**clients**: one row for each client
-
-| Column | Meaning |
+| Table | One row for each |
 |---|---|
-| `id` | Number, made by SQLite |
-| `login` | What the client types. Unique; capitals don't matter |
-| `name` | Name shown on the report |
-| `pass_hash` | From `password_hash()`. Never the password itself |
-| `active` | 1 = can log in, 0 = switched off |
-| `email` | Where the "your report is ready" mail goes. Empty = no mail. Added to older databases by itself |
+| `clients` | client: `name`, `kind`, `active` |
+| `users` | login: `role` is `client`, `team` or `admin`. Only a client login has a `client_id`; the database refuses anything else |
+| `password_resets` | reset link: only a scrambled code, valid for a short time, used once |
+| `reports` | client and month: `state` is `reading`, `review` or `published` |
+| `places` | school, shop or other place in a report, with the next step |
+| `metrics` | number: `value`, `unit`, the `page` and `words` it came from, `read_value` (what the file said) and `state` (`ok`, `review`, `corrected`) |
+| `chunks` | piece of a report's text, with its page, for search |
+| `metric_names` | word a client's reports use for a number, learned from corrections |
+| `client_metrics` | number a client chose to see. None means all |
+| `changes` | change: who, when, how (page, chat, command), old and new value. Never edited |
+| `chat_messages`, `pending_actions` | chat message; suggestion waiting for Confirm (10 minutes) |
+| `ai_answers`, `ai_usage` | saved AI answer; day's use of the AI |
+| `visits`, `pages`, `requests`, `posts`, `wins`, `settings` | day of website visits; picture page of an older report; client message; blog post; achievement; setting |
 
-**visits**: one row for each client and day
+A number that isn't in the report has no row. It is never shown as 0.
 
-| Column | Meaning |
-|---|---|
-| `client_id` | The client |
-| `day` | `YYYY-MM-DD` |
-| `phone`, `computer` | Visits from each |
-| `enquiries` | Calls, messages and forms that day |
+## Reading a report
 
-**reports**: one row for each client and month (`id`, `client_id`, `month` as `YYYY-MM`)
+1. The browser opens the PDF with PDF.js and sends the file and its text, page by page. Word files are read on the server. Limits: 15 pages, 10 MB.
+2. `hide_private()` takes out phone numbers, emails, card and ID numbers. Then the text is stored.
+3. `find_numbers()` finds numbers with fixed rules. Doubtful ones get the state `review`.
+4. If an admin switched the AI on, `read_step()` sends parts of the text to Groq. A number counts only if the server finds it on that page, and it always gets the state `review`.
+5. A person checks and publishes. A report with a number in `review` can't be published.
 
-**places**: one row for each school, shop or other place in a report
+## Logins
 
-| Column | Meaning |
-|---|---|
-| `report_id`, `spot` | The report, and the place's position in it |
-| `name`, `kind` | `kind` is one of `KINDS` in `db.php`; it picks the wording and colour |
-| `views`, `engagement`, `visits`, `followers`, `enquiries`, `spend` | Whole numbers. Empty (`NULL`) means "not typed" and is never shown as 0 |
-| `next` | What we'll do next, in one line |
-
-**pages**: the full report as pictures (`id`, `report_id`, `place`, `width`, `height`). `place` is the place's name; pages of a renamed place are shown at the end of the report.
-
-**requests**: what clients send from their report page (`id`, `client_id`, `kind`, `body`, `day`, `done`). `kind` is one of `ASKS` in `db.php`. Up to 10 a day for each client.
-
-**wins**: clients shown on the home page (`id`, `name`, `about`, `body`). Public. Only added when the client said yes.
-
-**posts**: the blog, the same for everyone (`id`, `slug`, `title`, `body`, `day`). A post with a later `day` stays hidden until then.
-
-Files are kept in `vanathar-files/`, next to `vanathar.db`: `r<report id>.pdf` for report PDFs, `g<page id>.jpg` for report pages and `p<post id>.jpg` for blog photos. Only PHP hands them out: PDFs and report pages only to their own client.
-
-## Admin page
-
-`/admin` (`site/admin.html`) has one owner login for VanaThar, kept in a file called `admin.key` in the same place as `vanathar.db`. It logs out after an hour without use.
-
-1. The owner makes `admin.key` with two lines: the ID, then a password of 6 characters or more. Nobody else should see it.
-2. At the first login the server scrambles the password.
-3. To change the ID or password, write both lines again. Every open admin session ends.
+- Clients log in at `/login`, the team at `/team/`. They have separate cookies.
+- The owner's `admin.key` becomes the first admin at the first team login, and the password in the file is scrambled. To get back in after a lost password, write both lines again.
+- A new password is shown once. Switching a login off, or changing its password or role, ends its sessions.
+- Ten tries for each connection in 15 minutes.
 
 ## Commands
 
@@ -81,24 +76,27 @@ php tools/client.php import greenschool numbers.csv
 php tools/client.php password greenschool
 php tools/client.php off greenschool
 php tools/client.php list
+php tools/client.php backup
+php tools/client.php restore vanathar-2026-12-22.gz
 ```
 
-`numbers.csv` has one line for each day: `2026-12-01,40,22,3`. A first line starting with `day` is skipped. If one line is wrong, nothing is saved. Importing a day again replaces it.
+`numbers.csv` has one line for each day: `2026-12-01,40,22,3`. If one line is wrong, nothing is saved. `restore` replaces everything in the database.
 
-Tests, which use a temporary database: `php tools/test_check.php`
+Tests: see "Run it" in the [README](README.md).
 
 ## Rules
 
-1. **Never commit** `vanathar.db`, `vanathar-files/`, `admin.key`, passwords, client CSV files or client PDFs. The repository is public.
-2. **Never invent numbers** for a real client. A missing day stays missing; the report shows only the latest unbroken run of days.
+1. **Never commit** `config.php`, keys, `vanathar.db`, `vanathar-files/`, `backups/`, passwords, client files or client names. The repository is public.
+2. **Never invent numbers** for a real client.
 3. **Always pass values as `?`** through `run()`. Never join them into the SQL text.
-4. **Take the client from the session only**, never from the web address or the request.
-5. **Store only what the report needs.** No patient, student or visitor details. Leave payment receipts and people's phone numbers out of report PDFs.
-6. **Copy `vanathar.db` before changing a table** or deleting rows. Ask the owner before deleting a client.
-7. **Keep it light.** Add a table or column only when a page needs it. Move to MySQL only if many people must write at the same time.
+4. **Take the client from the session only** in `client.php`, never from the request.
+5. **The AI never writes.** A new chat tool that changes something goes through `suggest()` and `decide()`, and uses the same functions as the page.
+6. **Only `ai.php` talks to the AI**, and nothing about a client is sent while the switch is off.
+7. **Store only what a report needs.** No patient, student or payment details.
+8. **Make a backup before changing a table** or deleting rows. Ask the owner before deleting a client.
 
 ## Not built yet
 
-- Automatic numbers from each client's website. For now they are typed on the admin page or come from a CSV file.
-- Report mails that go out by themselves. The owner sends each one with a button on the admin page.
-- "Most visited pages" and "Where visitors came from" for real clients. The report hides them.
+- Numbers that arrive by themselves from each client's website.
+- Reading scanned reports (pictures). Their numbers are typed.
+- Report mails that go out by themselves. The team sends each one with a button.

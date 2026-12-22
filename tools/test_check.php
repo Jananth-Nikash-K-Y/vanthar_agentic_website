@@ -348,6 +348,11 @@ foreach (['-5', 'x', '1e5', '1.234', '99999999999999'] as $bad) $no(fn() => set_
 choose_metrics($reader, ['enquiries']);
 ok(array_column(published_report($reader, '2026-06')['now']['places'][0]['numbers'], 'name') === ['enquiries'], 'a client sees only the chosen numbers');
 choose_metrics($reader, []);
+ok([show_value(120000, ''), show_value(999, ''), show_value(1000, '₹'), show_value('12345678.50', '₹'), show_value(12.5, '%'), show_value(0, ''), show_value(null, '')] === ['1,20,000', '999', '₹1,000', '₹1,23,45,678.5', '12.5%', '0', ''], 'Indian commas');
+ok(answer_client($reader, 'How many leads did we get?')['from'] === [], 'no file, no page link');
+file_put_contents(stored("r$id.pdf"), '%PDF-');
+ok((answer_client($reader, 'How many leads did we get?')['from'][0]['page'] ?? 0) === 1, 'plain answers name their page');
+unlink(stored("r$id.pdf"));
 ok(str_contains(answer_client($reader, 'How many leads did we get?')['answer'], 'June 2026, Hill Group: 7') && answer_client($reader, 'What about parking zebra?')['from'] === [], 'answers without the AI');
 $no(fn() => answer_client(client_id('two'), 'How many leads?'), 'no reports, no answers');
 

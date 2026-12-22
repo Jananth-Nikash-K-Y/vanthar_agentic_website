@@ -305,6 +305,8 @@ function show_value(string|int|float|null $v, string $unit): string {
     if ($v === null) return '';
     $n = plain_number($v);
     $s = is_int($n) ? (string) $n : rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+    [$whole, $rest] = explode('.', $s, 2) + [1 => ''];
+    $s = preg_replace('/\B(?=(\d\d)*\d{3}$)/', ',', $whole) . ($rest === '' ? '' : ".$rest"); // 1,20,000
     return $unit === '%' ? "$s%" : $unit . $s;
 }
 

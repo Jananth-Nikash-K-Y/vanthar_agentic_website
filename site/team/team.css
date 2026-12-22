@@ -43,7 +43,7 @@ main:focus { outline: none; }
 .head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .head > :first-child { margin-right: auto; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } .row > label { flex: 1 1 150px; } .row > label.check { flex: 0 1 auto; }
-.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
 .report { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); align-items: start; }
 .report > :last-child { position: sticky; top: 12px; }
 .stack { display: grid; gap: 16px; min-width: 0; }
@@ -54,18 +54,22 @@ th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line
 th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 tr:last-child > td { border-bottom: 0; }
 td.right, th.right { text-align: right; }
-td input { min-width: 90px; } td form { display: flex; gap: 6px; }
+td input:not([type="checkbox"]) { min-width: 90px; } td form { display: flex; flex-wrap: wrap; gap: 6px; } td form > :is(input, select) { flex: 1 1 90px; width: auto; }
 tr[data-state="review"] { background: var(--warn-bg); }
 .words { overflow-wrap: anywhere; max-width: 42ch; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #E9ECEF; color: #3C444D; white-space: nowrap; }
 .tag.good { background: var(--good-bg); color: var(--good); } .tag.warn { background: var(--warn-bg); color: var(--warn); outline: 1px solid #D9B45B; } .tag.info { background: var(--info-bg); color: #184A94; }
 .items > li { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; } .items > li:last-child { border: 0; } .items > li > :first-child { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+.items:empty { display: none; }
 .empty { color: var(--muted); padding: 8px 0; }
 .note { font-size: 14px; } .note[data-state="error"], .login .note { color: var(--bad); } .note[data-state="success"] { color: var(--good); }
 .callout { background: var(--warn-bg); border: 1px solid #D9B45B; color: #4F3100; padding: 10px 12px; border-radius: 6px; }
 .secret { font: 600 18px/1.4 ui-monospace, Menlo, monospace; user-select: all; overflow-wrap: anywhere; }
 .drop { border: 2px dashed #8A939D; border-radius: 8px; padding: 16px; } .drop[data-over] { border-color: var(--main); background: var(--info-bg); }
 progress { width: 100%; height: 10px; }
+/* A button on its own in a card stays as wide as its words */
+.card > button { justify-self: start; }
+.wide { grid-column: 1 / -1; }
 details > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 details > summary::before { content: "▸"; margin-right: 8px; } details[open] > summary::before { content: "▾"; }
 details[open] > summary { margin-bottom: 10px; }
@@ -86,9 +90,13 @@ iframe { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius
   .side nav { display: flex; overflow-x: auto; } .side a { white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
   .me { margin: 0; display: flex; align-items: center; } .me span { margin-right: auto; }
   main { padding: 16px 12px 72px; }
-  button, .button, input, select, textarea { min-height: 44px; font-size: 16px; }
-  input[type="checkbox"] { min-height: 24px; width: 24px; }
   table.cards thead { position: absolute; left: -999px; } table.cards tr { display: grid; padding: 8px 0; border-bottom: 1px solid var(--line); } table.cards td { border: 0; padding: 3px 8px; } table.cards td.right { text-align: left; }
   .words { max-width: none; }
+}
+/* Thumbs need 44px: phones, and any tablet */
+@media (max-width: 900px), (pointer: coarse) {
+  button, .button, input, select, textarea, details > summary, label.check, .side a { min-height: 44px; }
+  input, select, textarea { font-size: 16px; }
+  input[type="checkbox"] { min-height: 24px; width: 24px; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: border-color .15s; } }

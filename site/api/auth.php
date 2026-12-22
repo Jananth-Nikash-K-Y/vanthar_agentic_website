@@ -22,7 +22,7 @@ try {
             log_out();
             reply(200, ['ok' => true]);
         case 'login':
-            if (!allow_visitor($team ? 'admin' : 'login', $team ? 5 : 10, $team ? 100 : 200, 900)) $too_many();
+            if (!allow_visitor($team ? 'admin' : 'login', 10, $team ? 100 : 200, 900)) $too_many();
             if ($team) read_owner_file();
             $u = $get('password') !== '' ? find_user(trim($get('login')), $get('password'), $team ? ['team', 'admin'] : ['client']) : null;
             if (!$u) reply(401, ['error' => 'That name or password isn\'t right.']);

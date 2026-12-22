@@ -25,7 +25,7 @@ const month = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-IN', {
 const when = (t) => new Date(t.replace(' ', 'T') + '+05:30').toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const today = () => new Date(Date.now() + 198e5).toISOString().slice(0, 10); // India time
 const lastMonth = () => { const d = new Date(`${today().slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
-const size = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.ceil(b / 1e3)} KB`);
+const size = (b) => (b >= 2 ** 30 ? `${num((b / 2 ** 30).toFixed(1))} GB` : b >= 2 ** 20 ? `${num((b / 2 ** 20).toFixed(1))} MB` : `${Math.ceil(b / 1024)} KB`);
 const KIND = { school: 'School', college: 'College', clinic: 'Hospital or clinic', shop: 'Shop', jeweller: 'Jeweller', workshop: 'Workshop', other: 'Other' };
 const ASKS = { idea: 'Suggestion', better: 'To improve', problem: 'Problem' };
 const kinds = (v) => pick('kind', me.kinds.map((k) => [k, KIND[k] || k]), v);
@@ -33,6 +33,7 @@ const tag = (text, look = '') => h('span', { className: `tag ${look}` }, text);
 const state = (r) => (r.state === 'published' ? tag('Published', 'good') : r.state === 'reading' ? tag('Being read', 'info') : tag(r.review ? `${r.review} to check` : 'Not published', 'warn'));
 const empty = (text) => h('p', { className: 'empty' }, text);
 const card = (title, ...kids) => h('section', { className: 'card' }, h('h2', {}, title), ...kids);
+const wide = (e) => { e.classList.add('wide'); return e; };
 const table = (heads, rows, none) => (rows.length ? h('div', { className: 'scroll' }, h('table', { className: 'cards' }, h('thead', {}, h('tr', {}, heads.map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, rows))) : empty(none));
 
 function toast(text, bad = false) {
@@ -109,8 +110,8 @@ const pages = {
         card('Reports', table(['Month', 'State', 'File', 'Published'], c.reports.map((r) => h('tr', {}, h('td', {}, h('a', { href: `#/report/${r.id}` }, month(r.month))), h('td', {}, state(r)), h('td', {}, r.file_type ? r.file_type.toUpperCase() : 'Typed'), h('td', { className: 'muted' }, r.published_at ? `${r.published_by}, ${when(r.published_at)}` : '–'))), 'No reports yet. Upload the first one above.'),
           h('details', {}, h('summary', {}, 'No file? Type a month by hand'), form(async (v) => { const r = await act({ do: 'report-start', client: c.id, month: v.month }); await act({ do: 'place-add', report: r.id, name: c.name, kind: c.kind }); location.hash = `#/report/${r.id}`; }, h('div', { className: 'row' }, field('Month', h('input', { name: 'month', type: 'month', value: lastMonth(), max: today().slice(0, 7), required: true })), h('button', {}, 'Start'))))),
         chat(c),
-        card('Logins', table(['Login', 'Name and email', ''], c.logins.map((u) => h('tr', {}, h('td', {}, u.login, ' ', !u.active && tag('Off')), h('td', {}, person(u)), h('td', {}, button('New password', async () => { sure(`Make a new password for ${u.login}? The old one stops working at once.`); out.replaceChildren(secret(u.login, (await act({ do: 'user-password', id: u.id })).password)); })))), 'No logins.'), out,
-          h('details', {}, h('summary', {}, 'Add a login for this client'), form(async (v, f) => { out.replaceChildren(secret(v.login, (await act({ do: 'user-add', client: c.id, ...v })).password)); f.reset(); }, h('div', { className: 'row' }, field('Person\'s name', h('input', { name: 'name', maxLength: 80, required: true })), field('Login name', h('input', { name: 'login', pattern: '[A-Za-z0-9._\\-]{3,40}', autocapitalize: 'none', required: true })), field('Email', h('input', { name: 'email', type: 'email', maxLength: 200 })), h('button', {}, 'Add login'))))),
+        wide(card('Logins', table(['Login', 'Name and email', ''], c.logins.map((u) => h('tr', {}, h('td', {}, u.login, ' ', !u.active && tag('Off')), h('td', {}, person(u)), h('td', {}, button('New password', async () => { sure(`Make a new password for ${u.login}? The old one stops working at once.`); out.replaceChildren(secret(u.login, (await act({ do: 'user-password', id: u.id })).password)); })))), 'No logins.'), out,
+          h('details', {}, h('summary', {}, 'Add a login for this client'), form(async (v, f) => { out.replaceChildren(secret(v.login, (await act({ do: 'user-add', client: c.id, ...v })).password)); f.reset(); }, h('div', { className: 'row' }, field('Person\'s name', h('input', { name: 'name', maxLength: 80, required: true })), field('Login name', h('input', { name: 'login', pattern: '[A-Za-z0-9._\\-]{3,40}', autocapitalize: 'none', required: true })), field('Email', h('input', { name: 'email', type: 'email', maxLength: 200 })), h('button', {}, 'Add login')))))),
         card('Numbers this client sees', h('p', { className: 'muted' }, 'Nothing ticked means all of them.'), form(async (_, f) => { await act({ do: 'client-metrics', id: c.id, names: [...f.querySelectorAll(':checked')].map((x) => x.value) }); toast('Saved.'); }, h('fieldset', { className: 'cols' }, c.metrics.map((m) => h('label', { className: 'check' }, h('input', { type: 'checkbox', value: m.name, checked: c.chosen.includes(m.name) }), m.label))), h('button', {}, 'Save')),
           c.names.length > 0 && h('details', {}, h('summary', {}, `Names we learned (${c.names.length})`), h('ul', { className: 'items' }, c.names.map((n) => h('li', {}, h('span', {}, `"${n.written}" means ${me.labels[n.name] || n.name}`), button('Forget', async () => { await act({ do: 'name-forget', id: c.id, written: n.written }); draw(); })))))),
         card('Details', form(async (v, f) => { await act({ do: 'client-change', id: c.id, name: v.name, kind: v.kind, active: f.elements.active.checked }); toast('Saved.'); draw(); }, h('div', { className: 'row' }, field('Name', h('input', { name: 'name', value: c.name, maxLength: 80, required: true })), field('Kind', kinds(c.kind)), h('label', { className: 'check' }, h('input', { type: 'checkbox', name: 'active', checked: !!c.active }), 'Can log in'), h('button', {}, 'Save'))),
@@ -249,8 +250,10 @@ function report(r) {
   const source = h('div', { className: 'source', tabIndex: 0, role: 'region', 'aria-label': 'Words of the report' });
   const word = r.file_type === 'docx' ? 'Part' : 'Page';
   const look = (m) => { // the page a number came from, with its line marked
-    const parts = r.text.filter((t) => t.page === m.page), flat = (s) => s.replace(/\s+/g, ' ').trim();
-    source.replaceChildren(h('h3', {}, `${word} ${m.page}`), ...parts.flatMap((t) => t.body.split('\n').map((line) => (m.words && flat(line) && (flat(line).includes(m.words) || m.words.includes(flat(line))) ? h('mark', {}, `${line}\n`) : `${line}\n`))));
+    // the line (or two: a name under its number) that shares the most words with where the number was read
+    const lines = r.text.filter((t) => t.page === m.page).flatMap((t) => t.body.split('\n')), bits = (x) => x.toLowerCase().split(/\s+/).filter(Boolean), want = new Set(bits(m.words));
+    const score = lines.map((l) => new Set(bits(l).filter((x) => want.has(x))).size), top = Math.max(1, ...score);
+    source.replaceChildren(h('h3', {}, `${word} ${m.page}`), ...lines.map((l, i) => (score[i] === top ? h('mark', {}, `${l}\n`) : `${l}\n`)));
     source.querySelector('mark')?.scrollIntoView({ block: 'nearest' });
   };
   const all = () => source.replaceChildren(...(r.text.length ? r.text.map((t) => h('div', {}, h('h3', {}, `${word} ${t.page}`), t.body)) : [r.file_type ? 'This file has no words we can read. It is probably made of pictures.' : 'This month was typed by hand. There is no file.']));

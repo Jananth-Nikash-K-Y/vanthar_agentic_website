@@ -27,7 +27,7 @@ try {
     $in = $post && !$file ? json_decode((string) file_get_contents('php://input', length: 200000), true) : [];
     $get = fn(string $k): string => is_array($in) && is_string($in[$k] ?? null) ? $in[$k] : '';
     if ($get('do') === 'login') {
-        if (!allow_visitor('admin', 5, 100, 900)) reply(429, ['error' => 'Too many tries. Please wait 15 minutes.']);
+        if (!allow_visitor('admin', 10, 100, 900)) reply(429, ['error' => 'Too many tries. Please wait 15 minutes.']);
         read_owner_file();
         $u = find_user(trim($get('id')), $get('password'), ['admin']);
         if (!$u) reply(401, ['error' => 'That ID or password isn\'t right.']);
