@@ -12,11 +12,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=24">
-  <link rel="stylesheet" href="css/base.css?v=24">
-  <link rel="stylesheet" href="css/sections.css?v=24">
-  <link rel="stylesheet" href="css/report.css?v=24">
-  <script src="js/monthly.js?v=24" defer></script>
+  <link rel="stylesheet" href="css/tokens.css?v=25">
+  <link rel="stylesheet" href="css/base.css?v=25">
+  <link rel="stylesheet" href="css/sections.css?v=25">
+  <link rel="stylesheet" href="css/report.css?v=25">
+  <script src="js/monthly.js?v=25" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +30,7 @@
     </div>
   </header>
   <main id="main" class="container report" hidden>
+    <div class="form" data-report>
     <div class="report__head">
       <div>
         <p class="eyebrow" data-hello>Welcome back</p>
@@ -49,6 +50,28 @@
       <a class="btn btn--secondary" href="report" data-daily hidden>See daily website visits</a>
       <a class="btn btn--secondary" href="https://wa.me/919629866755" target="_blank" rel="noopener">Ask us about this report</a>
     </div>
+    </div>
+    <section class="panel admin" aria-labelledby="ask-title">
+      <h2 id="ask-title">Tell us what you need</h2>
+      <form class="form" data-ask action="#" method="post">
+        <fieldset class="chips">
+          <legend class="visually-hidden">What is it about?</legend>
+          <label class="chip"><input type="radio" name="ask" value="idea" required><span>A suggestion</span></label>
+          <label class="chip"><input type="radio" name="ask" value="better"><span>Something to improve</span></label>
+          <label class="chip"><input type="radio" name="ask" value="problem"><span>A problem</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="ask-body">Your message</label>
+          <textarea id="ask-body" name="body" rows="4" maxlength="1000" required></textarea>
+        </div>
+        <button class="btn btn--primary" type="submit">Send</button>
+        <p class="form-status" role="status" data-ask-note></p>
+      </form>
+      <div data-sent hidden>
+        <h3>What you sent us</h3>
+        <ul class="admin__posts" role="list" data-requests></ul>
+      </div>
+    </section>
   </main>
   <p class="container report__empty lead" role="status" data-empty>Opening your report</p>
   <noscript><p class="container">This page needs JavaScript.</p></noscript>

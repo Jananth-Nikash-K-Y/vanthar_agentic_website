@@ -14,20 +14,47 @@ window.vanaAI = (() => {
     const own = box.querySelector('textarea');
     const label = button.querySelector('[data-mic-label]');
     const note = box.querySelector('[data-mic-status]');
-    let recorder, timer;
+    const LOUD = 0.012; // quietest sound that counts as talking (0 to 1); raise it if noisy rooms are heard as speech
+    let recorder;
     button.hidden = false;
     const idle = (text = '') => { button.setAttribute('aria-pressed', 'false'); button.disabled = false; label.textContent = t('Speak'); note.textContent = text; };
     button.addEventListener('click', async () => {
       if (recorder?.state === 'recording') return recorder.stop();
       button.disabled = true;
+      const Sound = window.AudioContext || window.webkitAudioContext, sound = Sound && new Sound(); // made during the tap, or iPhones keep it off
       let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return idle(t('Please allow the microphone, or type instead.')); }
-      const parts = [];
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {
+        sound?.close();
+        return idle(t(e.name === 'NotFoundError' ? 'We can\'t find a microphone. Please type instead.' : 'Please allow the microphone, or type instead.'));
+      }
+      await sound?.resume().catch(() => {});
+      const parts = [], began = Date.now(), measures = sound?.state === 'running';
+      let ear, watch, floor = 1, loud = 0, heard = 0; // heard: when we last heard talking
+
+      /* Listens to the volume: moves the button's ring, notices talking, and stops by itself. */
+      function listen() {
+        const now = Date.now();
+        if (measures) {
+          const wave = new Float32Array(ear.fftSize);
+          ear.getFloatTimeDomainData(wave);
+          const level = Math.hypot(...wave) / Math.sqrt(wave.length);
+          floor = Math.min(level, floor * 1.02 + 0.00001); // the room's own noise
+          loud = level > Math.max(LOUD, Math.min(floor * 3, 0.05)) ? loud + 1 : 0;
+          button.style.setProperty('--loud', Math.min(level * 8, 1).toFixed(2));
+          if (loud > 2) { if (!heard) note.textContent = t('We can hear you'); heard = now; } // a click or a bump is shorter
+        }
+        if (now - began > 30000 || measures && now - (heard || began) > (heard ? 2000 : 8000)) recorder.stop();
+      }
+
       recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
       recorder.ondataavailable = (e) => parts.push(e.data);
       recorder.onstop = async () => {
-        clearTimeout(timer);
+        clearInterval(watch);
         stream.getTracks().forEach((track) => track.stop());
+        sound?.close();
+        button.style.removeProperty('--loud');
+        if (measures && !heard) return idle(t('We didn\'t hear anything. Check your microphone, or type instead.')); // silence is never sent
+        button.setAttribute('aria-pressed', 'false');
         button.disabled = true;
         note.textContent = t('Writing it down');
         const body = new FormData();
@@ -37,12 +64,13 @@ window.vanaAI = (() => {
         if (text) own.value = `${own.value.trim()} ${text}`.trim().slice(0, own.maxLength);
         idle(t(text ? 'Check the words, then tap the button.' : 'We couldn\'t hear that. Try again or type.'));
       };
+      if (measures) { ear = sound.createAnalyser(); ear.fftSize = 2048; sound.createMediaStreamSource(stream).connect(ear); }
       recorder.start();
-      timer = setTimeout(() => recorder.state === 'recording' && recorder.stop(), 30000);
+      watch = setInterval(listen, 80);
       button.disabled = false;
       button.setAttribute('aria-pressed', 'true');
       label.textContent = t('Stop');
-      note.textContent = t('Listening');
+      note.textContent = t('Listening. Speak now.');
     });
   }
   return { ready, send, mic };

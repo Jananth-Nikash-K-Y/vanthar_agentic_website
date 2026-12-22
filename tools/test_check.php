@@ -105,7 +105,7 @@ ok(strlen(new_password()) === 19 && new_password() !== new_password(), 'new pass
 $p = add_client('green', ' Green School ');
 ok((find_client('green', $p)['name'] ?? '') === 'Green School' && find_client('green', reset_password('green')) !== null && find_client('green', $p) === null, 'add and new password');
 set_active('green', false);
-ok(client_list()[1] === ['login' => 'green', 'name' => 'Green School', 'active' => false, 'last' => null, 'days' => 0, 'reports' => []], 'switched off');
+ok(client_list()[1] === ['login' => 'green', 'name' => 'Green School', 'email' => '', 'active' => false, 'last' => null, 'days' => 0, 'reports' => []], 'switched off');
 foreach ([['green', 'Again'], ['GREEN', 'Again'], ['a', 'Short'], ['has space', 'X'], ["new\n", 'X'], ['new', '  '], ['new', str_repeat('x', 81)]] as [$a, $b]) { try { add_client($a, $b); ok(false, 'bad client accepted'); } catch (RuntimeException) { ok(true, 'bad client refused'); } }
 foreach (['reset_password', 'client_id'] as $f) { try { $f('nobody'); ok(false, 'unknown client'); } catch (RuntimeException) { ok(true, 'unknown client refused'); } }
 
@@ -143,6 +143,63 @@ $no(fn() => save_photo($a, '<?php echo 1;'), 'not a photo');
 delete_post($b);
 ok(count(post_list()) === 2, 'post deleted');
 rmdir($dir);
+
+/* Report pages, client messages, achievements and report mails (R1.5). */
+mkdir($dir);
+ob_start(); imagejpeg(imagecreatetruecolor(40, 60)); $jpg = ob_get_clean();
+save_report('one', '2026-10', [$school]);
+add_page('one', '2026-10', $school['name'], $jpg);
+$page = client_reports(1)[0]['pages'][0];
+ok([$page['place'], $page['width'], $page['height']] === [$school['name'], 40, 60] && is_file(stored("g$page[id].jpg")), 'page saved with its size');
+save_report('one', '2026-10', [$school]);
+ok(count(client_reports(1)[0]['pages']) === 1, 'changing the numbers keeps the pages');
+$no(fn() => add_page('one', '2026-10', 'x', '<?php echo 1;'), 'not a picture');
+$no(fn() => add_page('one', '2026-09', 'x', $jpg), 'no report for that month');
+$no(fn() => add_page('one', '2026-10', 'x', $jpg . str_repeat(' ', 3145728)), 'page too big');
+ok(count(client_reports(1)[0]['pages']) === 1, 'refused pages leave nothing behind');
+delete_page($page['id']);
+ok(client_reports(1)[0]['pages'] === [] && !is_file(stored("g$page[id].jpg")), 'page deleted');
+add_page('one', '2026-10', 'x', $jpg);
+delete_report('one', '2026-10');
+ok(glob("$dir/*") === [] && run('SELECT COUNT(*) FROM pages')->fetchColumn() === 0, 'a deleted report takes its pages along');
+rmdir($dir);
+add_request(1, 'idea', ' More photos <b> ');
+ok(client_requests(1)[0]['body'] === 'More photos <b>' && client_requests(2) === [], 'a message belongs to one client');
+foreach ([['rude', 'x'], ['idea', '  '], ['idea', str_repeat('x', 1001)]] as $bad) $no(fn() => add_request(1, ...$bad), 'bad message refused');
+set_done(1, true);
+ok(request_list()[0]['client'] === 'One' && client_requests(1)[0]['done'] === 1, 'marked as done');
+for ($i = 0; $i < 9; $i++) add_request(1, 'problem', "p$i");
+$no(fn() => add_request(1, 'idea', 'x'), 'ten messages a day');
+ok(request_list()[9]['done'] === 1, 'open messages first');
+add_win('Green School', 'School', 'More parents called.', true);
+ok(win_list()[0]['name'] === 'Green School', 'achievement shown');
+foreach ([['A', '', 'x', false], ['', '', 'x', true], ['A', '', ' ', true], ['A', '', str_repeat('x', 401), true]] as $bad) $no(fn() => add_win(...$bad), 'bad achievement refused');
+delete_win(1);
+ok(win_list() === [], 'achievement removed');
+set_email('one', ' a@example.com ');
+ok(client_list()[2]['email'] === 'a@example.com' || in_array('a@example.com', array_column(client_list(), 'email'), true), 'email saved');
+foreach (['x', "a@example.com\r\nBcc: b@example.com", 'a@b@c.com'] as $bad) $no(fn() => set_email('one', $bad), 'bad email refused');
+$no(fn() => mail_report('one', '2026-10'), 'no mail without a report');
+/* A database from before R1.5 gets the email column and keeps its clients. */
+$old = tempnam(sys_get_temp_dir(), 'v');
+(new PDO("sqlite:$old"))->exec("CREATE TABLE clients (id INTEGER PRIMARY KEY, login TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, pass_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1); INSERT INTO clients (login, name, pass_hash) VALUES ('kept', 'Kept', 'x')");
+$list = fn() => shell_exec('VANATHAR_DB=' . escapeshellarg($old) . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/client.php') . ' list 2>&1');
+ok(str_contains((string) $list(), 'kept | Kept') && str_contains((string) $list(), 'kept | Kept'), 'old database still opens');
+unlink($old);
+
+/* Google's test: only a complete answer is used. */
+$cat = fn($s) => ['score' => $s, 'auditRefs' => [['id' => 'a', 'group' => 'metrics'], ['id' => 'b'], ['id' => 'c']]];
+$g = ['lighthouseResult' => ['categories' => ['performance' => $cat(0.434), 'seo' => $cat(1), 'accessibility' => $cat(0.9), 'best-practices' => $cat(0)], 'audits' => ['a' => ['title' => 'Metric', 'score' => 0], 'b' => ['title' => 'Big images', 'score' => 0], 'c' => ['title' => 'Fine', 'score' => 1], 'largest-contentful-paint' => ['numericValue' => 6234]]]];
+preg_match('/function lighthouse_result.*?\n}\n/s', (string) file_get_contents(__DIR__ . '/../site/api/lighthouse.php'), $m); // check.php is loaded already, so take only the function
+eval($m[0]);
+ok(lighthouse_result($g) === ['scores' => ['speed' => 43, 'search' => 100, 'easy' => 90, 'safe' => 0], 'shows' => 6.2, 'fix' => ['Big images']], 'scores read');
+unset($g['lighthouseResult']['categories']['seo']);
+foreach ([null, 'x', [], $g] as $bad) ok(lighthouse_result($bad) === null, 'incomplete test refused');
+
+/* Speech: silence must not turn into words. */
+$seg = fn(...$p) => array_map(fn($x) => ['no_speech_prob' => $x], $p);
+ok(heard(['text' => ' We run a school. ', 'segments' => $seg(0.01)]) === 'We run a school.' && heard(['text' => 'பள்ளி']) === 'பள்ளி' && heard(['text' => 'Hi there', 'segments' => $seg(0.9, 0.1)]) === 'Hi there', 'words kept');
+foreach ([null, ['text' => '.'], ['text' => ' '], ['text' => 'Thank you.', 'segments' => $seg(0.95)]] as $bad) ok(heard($bad) === '', 'silence stays empty');
 
 /* Questions about a report: the facts are worked out here, and made-up numbers are refused. */
 $d = array_map(fn($i) => ["2026-12-" . (14 + $i), 10 + $i, 5], range(0, 6));

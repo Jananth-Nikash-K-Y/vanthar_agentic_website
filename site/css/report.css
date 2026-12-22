@@ -156,3 +156,12 @@ thead th { color: var(--ink-muted); }
 .client-place .stat__value { font-size: 1.8rem; }
 .client-place__next { margin-top: var(--space-4); padding-left: var(--space-4); border-left: 2px solid var(--kind); }
 .client-place__next :is(strong, span) { display: block; overflow-wrap: anywhere; }
+
+/* The report's pages as pictures */
+.client-place__pages { margin-top: var(--space-5); }
+.client-place__pages summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }
+.client-place__pages a { display: block; max-width: 56rem; margin: var(--space-4) auto 0; }
+.client-place__pages img { width: 100%; height: auto; border-radius: var(--radius-s); background: var(--night-deep); }
+.admin__pages { display: grid; gap: var(--space-4); padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.admin__pages:empty { display: none; }
+.admin__pages img { width: 100%; height: 10rem; margin-bottom: var(--space-2); object-fit: contain; background: var(--night-deep); }

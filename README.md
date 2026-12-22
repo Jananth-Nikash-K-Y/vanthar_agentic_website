@@ -2,7 +2,7 @@
 
 The website of VanaThar Digital: digital marketing for schools, colleges, hospitals, workshops, jewellers and shops across India.
 
-**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.4 (21 December 2026)
+**Live:** [vanathar.com](https://vanathar.com) · **Release:** R1.5 (22 December 2026)
 
 Plain HTML, CSS and JavaScript, plus a few small PHP files and one SQLite file on the server. No build step, no CDN, no trackers.
 
@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript, plus a few small PHP files and one SQLite file o
 
 - **Scroll film:** a desert turns into a forest as you scroll. 4K on large screens with fast internet; smaller clips or still pictures on phones and slow lines.
 - **How we work:** four glasses fill by themselves, each with a small picture of that step. Nothing to tap.
-- **What happens when people can't find you:** five real figures, each with its source, what we do and a way to start.
+- **What happens when people can't find you:** one problem at a time, 10 seconds each, with a pause button. Five real figures, each with its source, what we do and a way to start.
 - **Growing forest:** a drawn desert grows into a forest, slowly, from right to left.
 - **[Sample website](https://vanathar.com/sample):** pick a school, clinic, jeweller or shop, type a name, and tap six tips. The business is made up.
 - **[Login](https://vanathar.com/login) and demo report:** a garden of visits, real public visitor numbers, a live speed test and three next steps. Made-up parts are marked "Sample". Clients can log in to see their own numbers.
@@ -72,7 +72,9 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | `site/js/grove.js` | The drawn desert that grows into a forest at the end |
 | `site/js/ai.js` | Link to the AI (`api/ask.php`) and the microphone |
 | `site/api/common.php` | Shared by the server files: visitor limits, and a rule that only our own pages may use the AI and the check |
-| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The owner's page at `/admin`: clients, their monthly reports and daily numbers, and the blog |
+| `site/api/lighthouse.php` | Google's own test (Lighthouse) in the website check, when there is a Google key |
+| `site/js/wins.js`, `site/api/wins.php` | Achievements on the home page. Hidden while there are none |
+| `site/admin.html`, `site/js/admin.js`, `site/api/admin.php` | The owner's page at `/admin`: clients, their monthly reports and daily numbers, report mails, client messages, achievements and the blog |
 | `site/monthly.html`, `site/js/monthly.js` | A client's monthly report, with a card for each school, shop or other place |
 | `site/blog.php` | Adds the owner's posts to `blog.html` |
 | `backup/how-we-work/` | The earlier, tappable "How we work" |
@@ -90,6 +92,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 - **Film:** put a new source in `tools/video-src/hd/`, edit `CLIPS` in `tools/make_clips.py`, then run `python3 -I tools/make_clips.py` (needs ffmpeg and Pillow). `PUSH_IN` in `story.js` sets the slow zoom.
 - **Helper:** edit `STEPS` in `planner.js`. The WhatsApp number is in the HTML: `grep -rn 'wa.me' site/`.
 - **Clients:** open `/admin`, or use `php tools/client.php`. The set-up, commands and rules are in [AGENT.md](AGENT.md).
+- **Google key:** save it as `google.key` in the same place as `groq.key`. It turns on Google's test in the website check. Without it, that part stays hidden.
 - **Groq key:** save it as `groq.key` next to the `site` folder (on the server: next to `public_html`, never inside). Without it, the helper uses its built-in steps and the other AI parts stay hidden. Never put the key in this repository.
 - **Report numbers:** they come from `site/api/report.php`. To refresh the saved backup days, edit `site/js/report-data.js`.
 - **After changing a CSS or JS file:** raise the `?v=` number in the pages, so visitors get the new file.
@@ -105,6 +108,7 @@ The website check, the AI and the live report numbers need PHP 8.1 or newer with
 | R1.3.1 | 20 December 2026 | Faster closing forest, AI section on the home page, AI summary in the demo report, blog, every page in Tamil and Hindi, email, videos kept for 7 days |
 | R1.3.2 | 21 December 2026 | English only, client login and admin page, questions about the report, "How we work" without taps, shorter Services and About pages, closing picture fixed |
 | R1.4 | 21 December 2026 | One owner login with ID and password, monthly client reports with a card for each place and the PDF, daily blog written from the admin page |
+| R1.5 | 22 December 2026 | Speak button stops by itself and ignores silence, new logo text, Blog in the toolbar, AI part higher, one problem at a time, full report pages on the client's page, client messages, report mails, achievements, Google's test (needs a key) |
 
 ## Still to do
 

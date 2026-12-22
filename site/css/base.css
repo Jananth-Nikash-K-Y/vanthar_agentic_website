@@ -208,17 +208,19 @@ a:hover { color: var(--sand); text-decoration-color: currentColor; }
 .site-nav a.is-main { background: var(--cream); color: var(--forest-deep); }
 .site-nav a.is-main:hover { background: var(--sand-light); }
 .site-nav .is-main svg { color: inherit; }
+main { background: var(--night); } /* covers the join of the two body colours below */
 body:has(.site-nav) { padding-bottom: 6rem; background: linear-gradient(var(--night), var(--night)) 0 0 / 100% 50% no-repeat, var(--night-deep); } /* the footer ends above the dock */
 @media (max-width: 40em) {
   .dock { gap: var(--space-2); }
   .site-nav { flex: 1; min-width: 0; border-radius: 22px; }
   .dock__login { flex: none; flex-direction: column; gap: 4px; min-width: 52px; padding: 6px 4px; border-radius: 22px; font-size: 0.75rem; }
-  .site-nav ul { display: grid; grid-template-columns: repeat(4, minmax(44px, auto)); }
+  .site-nav ul { display: grid; grid-template-columns: repeat(5, minmax(44px, auto)); }
   .site-nav a { flex-direction: column; gap: 4px; min-height: 56px; padding: 6px 2px; border-radius: 16px; font-size: 0.75rem; overflow-wrap: break-word; }
   /* out of the way while someone types */
   body:has(:is(textarea, input:not([type="radio"], [type="checkbox"]), select):focus) .dock { visibility: hidden; }
 }
 
+@media (max-width: 22em) { .site-nav { padding-inline: 4px; } :is(.site-nav a, .dock__login) { padding-inline: 0; font-size: 0.6875rem; } .site-nav a.is-main { padding-inline: 3px; } .dock__login { min-width: 46px; } } /* five pages and login on the smallest phones */
 @media (max-width: 30em) {
   .brand__name { font-size: 1.2rem; }
 }

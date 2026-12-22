@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 const SHOW_DAYS = 98; // the report shows up to 14 weeks
 const KINDS = ['school', 'college', 'clinic', 'shop', 'jeweller', 'workshop', 'other'];
+const ASKS = ['idea', 'better', 'problem']; // what a client can send us
 const NUMBERS = ['views', 'engagement', 'visits', 'followers', 'enquiries', 'spend'];
 
 function db(): PDO {
@@ -50,7 +51,30 @@ function db(): PDO {
             title TEXT NOT NULL,
             body TEXT NOT NULL,
             day TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS pages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+            place TEXT NOT NULL COLLATE NOCASE,
+            width INTEGER NOT NULL,
+            height INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            body TEXT NOT NULL,
+            day TEXT NOT NULL,
+            done INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS wins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            about TEXT NOT NULL,
+            body TEXT NOT NULL
         );');
+    // databases made before R1.5 have no email column
+    if (!in_array('email', array_column($db->query('PRAGMA table_info(clients)')->fetchAll(), 'name'), true)) $db->exec("ALTER TABLE clients ADD COLUMN email TEXT NOT NULL DEFAULT ''");
     return $db;
 }
 
@@ -69,7 +93,7 @@ function real_day(string $day): bool {
     return $d && $d->format('Y-m-d') === $day;
 }
 
-/* Report PDFs (r12.pdf) and blog photos (p7.jpg) also live ABOVE the website folder; only PHP hands them out. */
+/* Report PDFs (r12.pdf), report pages (g3.jpg) and blog photos (p7.jpg) also live ABOVE the website folder; only PHP hands them out. */
 function stored(string $name): string {
     $dir = getenv('VANATHAR_FILES') ?: __DIR__ . '/../../vanathar-files';
     if (!is_dir($dir)) mkdir($dir, 0700);
@@ -100,7 +124,35 @@ function client_reports(int $id): array {
     return array_map(fn($r) => [
         'id' => $r['id'], 'month' => $r['month'], 'pdf' => is_file(stored("r$r[id].pdf")),
         'places' => run('SELECT name, kind, ' . implode(', ', NUMBERS) . ', next FROM places WHERE report_id = ? ORDER BY spot', [$r['id']])->fetchAll(),
+        'pages' => run('SELECT id, place, width, height FROM pages WHERE report_id = ? ORDER BY id', [$r['id']])->fetchAll(),
     ], run('SELECT id, month FROM reports WHERE client_id = ? ORDER BY month DESC', [$id])->fetchAll());
+}
+
+/* What one client sent us, newest first. */
+function client_requests(int $id): array {
+    return run('SELECT kind, body, day, done FROM requests WHERE client_id = ? ORDER BY id DESC LIMIT 50', [$id])->fetchAll();
+}
+
+function add_request(int $id, string $kind, string $body): void {
+    $body = trim($body);
+    if (!in_array($kind, ASKS, true)) throw new RuntimeException('Choose what it is about.');
+    if ($body === '' || mb_strlen($body) > 1000) throw new RuntimeException('Write your message, up to 1,000 letters.');
+    if (run('SELECT COUNT(*) FROM requests WHERE client_id = ? AND day = ?', [$id, today()])->fetchColumn() >= 10) throw new RuntimeException('That\'s a lot for one day. Please send us the rest on WhatsApp.');
+    run('INSERT INTO requests (client_id, kind, body, day) VALUES (?, ?, ?, ?)', [$id, $kind, $body, today()]);
+}
+
+/* Clients we may show on the website, with what we achieved for them. */
+function win_list(): array {
+    return run('SELECT id, name, about, body FROM wins ORDER BY id DESC')->fetchAll();
+}
+
+/* A picture's file, sent to the browser. The caller has checked that this person may see it. */
+function send_jpeg(string $name): never {
+    if (!is_file(stored($name))) reply(404, ['error' => 'That page isn\'t here.']);
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize(stored($name)));
+    readfile(stored($name));
+    exit;
 }
 
 /* ---------- For the owner only: admin.php and tools/client.php ---------- */
@@ -154,8 +206,8 @@ function import_days(string $login, string $csv): int {
 function client_list(): array {
     return array_map(function ($c) {
         $d = client_days($c['id']);
-        return ['login' => $c['login'], 'name' => $c['name'], 'active' => (bool) $c['active'], 'last' => $d['start'] ? gmdate('Y-m-d', strtotime($d['start'] . ' UTC') + 86400 * (count($d['phone']) - 1)) : null, 'days' => count($d['phone']), 'reports' => client_reports($c['id'])];
-    }, run('SELECT id, login, name, active FROM clients ORDER BY name COLLATE NOCASE')->fetchAll());
+        return ['login' => $c['login'], 'name' => $c['name'], 'email' => $c['email'], 'active' => (bool) $c['active'], 'last' => $d['start'] ? gmdate('Y-m-d', strtotime($d['start'] . ' UTC') + 86400 * (count($d['phone']) - 1)) : null, 'days' => count($d['phone']), 'reports' => client_reports($c['id'])];
+    }, run('SELECT id, login, name, email, active FROM clients ORDER BY name COLLATE NOCASE')->fetchAll());
 }
 
 function report_id(string $login, string $month): int {
@@ -191,6 +243,7 @@ function save_report(string $login, string $month, array $places): void {
 
 function delete_report(string $login, string $month): void {
     $id = report_id($login, $month);
+    foreach (run('SELECT id FROM pages WHERE report_id = ?', [$id])->fetchAll() as $p) @unlink(stored("g$p[id].jpg"));
     run('DELETE FROM reports WHERE id = ?', [$id]);
     foreach (['pdf', 'part'] as $end) @unlink(stored("r$id.$end"));
 }
@@ -205,6 +258,59 @@ function add_pdf_piece(string $login, string $month, int $at, string $bytes, boo
     if ($at + strlen($bytes) > 80 * 1024 * 1024) { @unlink($part); throw new RuntimeException('That PDF is too big. Use one up to 80 MB.'); }
     if (file_put_contents($part, $bytes, $at === 0 ? LOCK_EX : LOCK_EX | FILE_APPEND) !== strlen($bytes)) throw new RuntimeException('The server couldn\'t keep the PDF. Its storage may be full.');
     if ($last) rename($part, stored("r$id.pdf"));
+}
+
+/* One page of a report as a picture. It is shown under the place it belongs to. */
+function add_page(string $login, string $month, string $place, string $bytes): void {
+    $id = report_id($login, $month);
+    if (run('SELECT COUNT(*) FROM pages WHERE report_id = ?', [$id])->fetchColumn() >= 80) throw new RuntimeException('A report can have up to 80 pages.');
+    [$width, $height] = jpeg_size($bytes);
+    run('INSERT INTO pages (report_id, place, width, height) VALUES (?, ?, ?, ?)', [$id, trim($place), $width, $height]);
+    $page = (int) db()->lastInsertId();
+    try { keep_jpeg("g$page.jpg", $bytes); } catch (RuntimeException $e) { delete_page($page); throw $e; }
+}
+
+function delete_page(int $id): void {
+    run('DELETE FROM pages WHERE id = ?', [$id]);
+    @unlink(stored("g$id.jpg"));
+}
+
+/* Every client's requests: open ones first, then the newest. */
+function request_list(): array {
+    return run('SELECT r.id, c.name AS client, r.kind, r.body, r.day, r.done FROM requests r JOIN clients c ON c.id = r.client_id ORDER BY r.done, r.id DESC LIMIT 200')->fetchAll();
+}
+
+function set_done(int $id, bool $on): void {
+    run('UPDATE requests SET done = ? WHERE id = ?', [(int) $on, $id]);
+}
+
+function add_win(string $name, string $about, string $body, bool $allowed): void {
+    [$name, $about, $body] = array_map('trim', [$name, $about, $body]);
+    if (!$allowed) throw new RuntimeException('Ask the client first. Everyone can see this on the website.');
+    if ($name === '' || mb_strlen($name) > 80 || mb_strlen($about) > 80) throw new RuntimeException('Give the client\'s name, up to 80 letters.');
+    if ($body === '' || mb_strlen($body) > 400) throw new RuntimeException('Write what you achieved, up to 400 letters.');
+    run('INSERT INTO wins (name, about, body) VALUES (?, ?, ?)', [$name, $about, $body]);
+}
+
+function delete_win(int $id): void {
+    run('DELETE FROM wins WHERE id = ?', [$id]);
+}
+
+function set_email(string $login, string $email): void {
+    $email = trim($email);
+    if ($email !== '' && (strlen($email) > 200 || !filter_var($email, FILTER_VALIDATE_EMAIL))) throw new RuntimeException('That email address doesn\'t look right.');
+    run('UPDATE clients SET email = ? WHERE id = ?', [$email, client_id($login)]);
+}
+
+/* Tells the client that a report is ready. The mail holds no numbers and no password, only the way to the login page. */
+function mail_report(string $login, string $month): void {
+    report_id($login, $month); // there must be one
+    ['name' => $name, 'email' => $email] = run('SELECT name, email FROM clients WHERE id = ?', [client_id($login)])->fetch();
+    if ($email === '') throw new RuntimeException('Save the client\'s email address first.');
+    $when = (new DateTimeImmutable("$month-01"))->format('F Y');
+    $text = "Hello $name,\n\nYour report for $when is ready.\n\nSee it here: https://vanathar.com/login\nYour login name: $login\n\nQuestions? Reply to this mail or message us on WhatsApp: +91 96298 66755\n\nVanaThar Digital\n";
+    $sent = mail($email, "Your $when report is ready", $text, ['From' => 'VanaThar Digital <grow@vanathar.com>', 'Content-Type' => 'text/plain; charset=utf-8'], '-fgrow@vanathar.com');
+    if (!$sent) throw new RuntimeException('The mail couldn\'t be sent. Please tell the client yourself.');
 }
 
 /* ---------- Blog: the same for everyone. A post with a later day waits until that day. ---------- */
@@ -237,6 +343,17 @@ function delete_post(int $id): void {
 
 function save_photo(int $id, string $bytes): void {
     if (!run('SELECT 1 FROM posts WHERE id = ?', [$id])->fetchColumn()) throw new RuntimeException('Save the post first.');
-    if (strlen($bytes) > 3 * 1024 * 1024 || (@getimagesizefromstring($bytes)[2] ?? 0) !== IMAGETYPE_JPEG) throw new RuntimeException('That photo can\'t be used. Try another one.');
-    if (file_put_contents(stored("p$id.jpg"), $bytes, LOCK_EX) !== strlen($bytes)) throw new RuntimeException('The server couldn\'t keep the photo. Its storage may be full.');
+    jpeg_size($bytes);
+    keep_jpeg("p$id.jpg", $bytes);
+}
+
+/* Width and height, or stops when it isn't a JPEG of up to 3 MB. */
+function jpeg_size(string $bytes): array {
+    $size = strlen($bytes) > 3 * 1024 * 1024 ? null : @getimagesizefromstring($bytes);
+    if (($size[2] ?? 0) !== IMAGETYPE_JPEG) throw new RuntimeException('That photo can\'t be used. Try another one.');
+    return [$size[0], $size[1]];
+}
+
+function keep_jpeg(string $name, string $bytes): void {
+    if (file_put_contents(stored($name), $bytes, LOCK_EX) !== strlen($bytes)) throw new RuntimeException('The server couldn\'t keep the photo. Its storage may be full.');
 }

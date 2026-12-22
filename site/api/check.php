@@ -266,7 +266,7 @@ try {
         try_fetch("$root/robots.txt"),
         try_fetch("$root/sitemap.xml"),
     );
-    reply(200, ['site' => $page['host'], 'checks' => $checks, 'page' => gist($page['body'])]);
+    reply(200, ['site' => $page['host'], 'scheme' => $page['scheme'], 'checks' => $checks, 'page' => gist($page['body'])]);
 } catch (Stop $e) {
     reply(...[$say[$e->getMessage()][0], ['error' => $say[$e->getMessage()][1]]]);
 }

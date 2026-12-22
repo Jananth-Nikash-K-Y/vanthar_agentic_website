@@ -12,7 +12,6 @@
   if (r?.status === 401) return location.replace('login');
   const me = r?.ok ? await r.json().catch(() => null) : null;
   if (!me) { $('[data-empty]').textContent = 'We can\'t open your report right now. Please try again soon.'; return; }
-  if (!me.reports.length) { $('[data-empty]').textContent = `Welcome, ${me.name}. Your first monthly report will be here soon.`; return; }
 
   /* What each kind of place calls itself, and what an enquiry means to it */
   const KINDS = {
@@ -43,7 +42,19 @@
     return box;
   }
 
-  function place(p, before) {
+  /* The full report, page by page, so nobody has to open the PDF. Pictures load only when they come near the screen. */
+  function pictures(pages, name) {
+    const box = el('details', '', 'client-place__pages');
+    box.open = true;
+    box.append(el('summary', `Full report (${pages.length} page${pages.length === 1 ? '' : 's'})`), ...pages.map((g, i) => {
+      const a = Object.assign(el('a'), { href: `api/client.php?page=${g.id}`, target: '_blank' });
+      a.append(Object.assign(new Image(g.width, g.height), { loading: 'lazy', decoding: 'async', alt: `${name}, page ${i + 1} of ${pages.length}. Opens larger.`, src: a.href }));
+      return a;
+    }));
+    return box;
+  }
+
+  function place(p, before, pages) {
     const [kind, enquiries, path] = KINDS[p.kind] || KINDS.other, box = el('section', '', `panel client-place client-place--${p.kind}`), head = el('div', '', 'client-place__head'), words = el('div');
     head.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`; // our own drawing, no client text
     const h2 = el('h2', p.name);
@@ -54,6 +65,7 @@
     const tiles = el('div', '', 'tiles-row');
     for (const key in NUMBERS) if (p[key] != null) tiles.append(tile(key, key === 'enquiries' ? enquiries : NUMBERS[key], p[key], before?.[key], 'h3'));
     box.append(head, tiles);
+    if (pages?.length) box.append(pictures(pages, p.name));
     if (p.next) { const next = el('p', '', 'client-place__next'); next.append(el('strong', 'What we\'ll do next'), el('span', p.next)); box.append(next); }
     return box;
   }
@@ -79,11 +91,38 @@
       li.append(el('span', p.name), el('strong', num(p.views)), track);
       return li;
     }));
-    $('[data-places]').replaceChildren(...now.places.map((p) => place(p, old?.places.find((q) => same(p.name, q.name)))));
+    $('[data-places]').replaceChildren(...now.places.map((p) => place(p, old?.places.find((q) => same(p.name, q.name)), now.pages.filter((g) => same(g.place, p.name)))));
+    // pages whose place was renamed or removed are still shown, at the end
+    const rest = now.pages.filter((g) => !now.places.some((p) => same(g.place, p.name)));
+    if (rest.length) { const box = el('section', '', 'panel client-place'); box.append(el('h2', 'More pages'), pictures(rest, month(m))); $('[data-places]').append(box); }
     const pdf = $('[data-pdf]');
     pdf.hidden = !now.pdf;
     pdf.href = `api/client.php?pdf=${now.id}`;
   }
+
+  /* ---------- What the client wants to tell us ---------- */
+  const ASKS = { idea: 'A suggestion', better: 'Something to improve', problem: 'A problem' };
+  const ask = $('[data-ask]'), askNote = $('[data-ask-note]');
+  function sent(list) {
+    $('[data-sent]').hidden = !list.length;
+    $('[data-requests]').replaceChildren(...list.map((q) => {
+      const li = el('li');
+      li.append(el('strong', q.body), el('span', `${ASKS[q.kind] || ''} · ${new Date(`${q.day}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · ${q.done ? 'Done' : 'We have it'}`, 'hint'));
+      return li;
+    }));
+  }
+  ask.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = ask.querySelector('[type="submit"]');
+    button.disabled = true;
+    const a = await fetch('api/client.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(ask))), signal: AbortSignal.timeout(15000) }).then(async (x) => ({ status: x.status, ...await x.json() })).catch(() => ({}));
+    button.disabled = false;
+    if (a.status === 401) return location.replace('login');
+    askNote.dataset.state = a.requests ? 'success' : 'error';
+    askNote.textContent = a.requests ? 'Thank you. We have your message.' : a.error || 'We couldn\'t send that. Please try again.';
+    if (a.requests) { sent(a.requests); ask.reset(); }
+  });
+  sent(me.requests);
 
   $('[data-hello]').textContent = `Welcome back, ${me.name}`;
   $('[data-daily]').hidden = me.phone.length < 7;
@@ -91,7 +130,7 @@
   pick.append(...me.reports.map((x) => new Option(month(x.month), x.month)));
   pick.addEventListener('change', () => show(pick.value));
   $('[data-pick]').hidden = me.reports.length < 2;
-  show(me.reports[0].month);
-  $('[data-empty]').remove();
+  if (me.reports.length) { show(me.reports[0].month); $('[data-empty]').remove(); }
+  else { $('[data-report]').remove(); $('main').prepend(el('h1', `Welcome, ${me.name}`), Object.assign($('[data-empty]'), { textContent: 'Your first monthly report will be here soon.', className: 'lead' })); }
   $('main').hidden = false;
 })();

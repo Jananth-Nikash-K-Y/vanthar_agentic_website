@@ -10,8 +10,10 @@
     $('[data-login]').hidden = on;
     $('[data-inside]').hidden = $('[data-logout]').hidden = !on;
     $('h1').textContent = on ? 'Welcome back' : 'Owner login';
-    if (!on) list.replaceChildren();
+    if (!on) { list.replaceChildren(); drawn = ''; }
   }
+
+  let drawn = ''; // the client list on screen: it is drawn again only when it changed, so nothing half-typed is lost
 
   /* Sends one job; shows the error, or draws the new client list. Returns the answer when it worked. */
   let busy = false;
@@ -24,7 +26,7 @@
     busy = false;
     if (r.status === 401) inside(false);
     if (r.status !== 200) { if (data || r.status !== 401) say(r.error, 'error'); return null; }
-    if (r.clients) { inside(true); draw(r.clients); drawPosts(r.posts); }
+    if (r.clients) { inside(true); drawPosts(r.posts); drawRequests(r.requests); drawWins(r.wins); const now = JSON.stringify(r.clients); if (now !== drawn) { drawn = now; draw(r.clients); } }
     return r;
   }
 
@@ -38,6 +40,18 @@
     return true;
   }
 
+  /* The report's pages, one picture at a time. */
+  async function sendPages(login, month, sets) {
+    const all = sets.flatMap(({ place, files }) => files.map((file) => ({ place, file })));
+    for (const [i, { place, file }] of all.entries()) {
+      say(`Saving page ${i + 1} of ${all.length}. Please keep this page open.`);
+      const page = await smaller(file, 2200).catch(() => null);
+      if (!page) { say(`"${file.name}" can't be opened as a picture.`, 'error'); return false; }
+      if (!await send({ page: login, month, place }, page)) return false;
+    }
+    return true;
+  }
+
   const lastMonth = () => { const [y, m] = today().split('-').map(Number); return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); };
   const monthName = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const shown = {}; // the month that is open for each client
@@ -45,13 +59,30 @@
   function reportForm(box, c) {
     const form = $('[data-report]', box), f = form.elements, places = $('[data-places]', form), safe = $('[data-safe]', form);
     const saved = () => c.reports.find((r) => r.month === f.month.value);
+    const checkSafe = () => { safe.hidden = ![f.pdf, ...form.querySelectorAll('[data-pages]')].some((x) => x.files.length); f.safe.required = !safe.hidden; };
+    const pageRow = (g, i, name) => {
+      const li = document.createElement('li'), gone = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary', textContent: 'Delete' });
+      gone.setAttribute('aria-label', `Delete page ${i + 1} of ${name}`);
+      gone.addEventListener('click', async () => {
+        if (!confirm(`Delete page ${i + 1} of ${name}? This can't be undone.`) || !await send({ do: 'page-delete', page: g.id })) return;
+        for (const r of c.reports) r.pages = r.pages.filter((x) => x !== g);
+        li.remove();
+        say('Page deleted.');
+      });
+      li.append(Object.assign(new Image(g.width, g.height), { src: `api/admin.php?page=${g.id}`, loading: 'lazy', alt: `Page ${i + 1} of ${name}` }), gone);
+      return li;
+    };
     const add = (p = {}) => {
       const set = $('template[data-place]').content.firstElementChild.cloneNode(true), name = $('[name="name"]', set);
       for (const x of set.querySelectorAll('[name]')) if (p[x.name] != null) x.value = p[x.name];
       const legend = () => { $('[data-legend]', set).textContent = name.value || 'New place'; };
       name.addEventListener('input', legend);
       legend();
-      $('[data-remove]', set).addEventListener('click', () => { if (places.children.length > 1) set.remove(); else say('A report needs at least one place.', 'error'); });
+      const pick = $('[data-pages]', set);
+      pick.addEventListener('change', checkSafe);
+      const mine = (saved()?.pages || []).filter((g) => g.place.toLowerCase() === (p.name || '').toLowerCase());
+      $('[data-saved-pages]', set).append(...mine.map((g, i) => pageRow(g, i, name.value)));
+      $('[data-remove]', set).addEventListener('click', () => { if (places.querySelectorAll('fieldset').length > 1) { set.remove(); checkSafe(); } else say('A report needs at least one place.', 'error'); });
       places.append(set);
       return name;
     };
@@ -62,6 +93,8 @@
       places.replaceChildren();
       (r?.places || before?.places.map(({ name, kind }) => ({ name, kind })) || [{ name: c.name }]).forEach(add);
       $('[data-report-state]', form).textContent = r ? `Saved. The client can see it. ${r.pdf ? 'It has a PDF; choose a new one to replace it.' : 'It has no PDF.'}` : 'Not saved yet. Leave a number empty if you don\'t have it.';
+      const rest = (r?.pages || []).filter((g) => !r.places.some((x) => x.name.toLowerCase() === g.place.toLowerCase()));
+      if (rest.length) { const ul = Object.assign(document.createElement('ul'), { className: 'admin__pages' }); ul.append(...rest.map((g, i) => pageRow(g, i, g.place))); places.append(ul); }
       $('[data-delete-report]', form).hidden = !r;
       f.pdf.value = '';
       safe.hidden = true;
@@ -70,14 +103,20 @@
     f.month.max = today().slice(0, 7);
     f.month.value = shown[c.login] || lastMonth();
     f.month.addEventListener('change', () => { if (/^\d{4}-\d\d$/.test(f.month.value)) fill(); });
-    f.pdf.addEventListener('change', () => { safe.hidden = !f.pdf.files.length; f.safe.required = !safe.hidden; });
+    f.pdf.addEventListener('change', checkSafe);
     $('[data-add-place]', form).addEventListener('click', () => add().focus());
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const month = f.month.value, pdf = f.pdf.files[0];
-      const rows = [...places.children].map((set) => Object.fromEntries([...set.querySelectorAll('[name]')].map((x) => [x.name, x.value])));
+      const sets = [...places.querySelectorAll('fieldset')];
+      const pages = sets.map((set) => ({ place: $('[name="name"]', set).value.trim(), files: [...$('[data-pages]', set).files] })).filter((x) => x.files.length);
+      const rows = sets.map((set) => Object.fromEntries([...set.querySelectorAll('[name]')].map((x) => [x.name, x.value])));
       if (!await send({ do: 'report', login: c.login, month, places: rows })) return;
       if (pdf && !await sendPdf(c.login, month, pdf)) return say(`The numbers are saved, but the PDF is not. ${note.textContent}`, 'error');
+      const done = await sendPages(c.login, month, pages), why = note.textContent;
+      drawn = ''; // show the new pages, and empty the file boxes
+      await send();
+      if (!done) return say(`The numbers are saved, but not every page is. ${why}`, 'error');
       say(`${c.name} can now see the ${monthName(month)} report.`);
     });
     $('[data-delete-report]', form).addEventListener('click', async () => {
@@ -104,8 +143,8 @@
   $('[data-post-stop]').addEventListener('click', () => edit());
 
   /* Makes the photo smaller here first. This also removes the place and phone details hidden in it. */
-  async function smaller(photo) {
-    const img = await createImageBitmap(photo), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  async function smaller(photo, most = 1600) {
+    const img = await createImageBitmap(photo), k = Math.min(1, most / Math.max(img.width, img.height));
     const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
     const pen = canvas.getContext('2d');
     pen.fillStyle = '#fff'; // see-through pictures get a white background
@@ -148,6 +187,43 @@
       return li;
     }));
   }
+  /* ---------- What clients sent, and the clients shown on the website ---------- */
+  const row = (title, small, ...buttons) => {
+    const li = document.createElement('li'), more = Object.assign(document.createElement('div'), { className: 'admin__more' });
+    more.append(...buttons);
+    li.append(Object.assign(document.createElement('strong'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: small, className: 'hint' }), more);
+    return li;
+  };
+  const rowButton = (text, name, press) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--secondary', textContent: text });
+    b.setAttribute('aria-label', `${text}: ${name}`);
+    b.addEventListener('click', press);
+    return b;
+  };
+  const ASKS = { idea: 'A suggestion', better: 'Something to improve', problem: 'A problem' };
+
+  function drawRequests(requests) {
+    const open = requests.filter((q) => !q.done).length;
+    $('[data-open-count]').textContent = open ? `\u00a0(${open} new)` : '';
+    $('[data-no-requests]').hidden = requests.length > 0;
+    $('[data-requests]').replaceChildren(...requests.map((q) => row(q.body, `${q.client} · ${ASKS[q.kind]} · ${pretty(q.day)}${q.done ? ' · Done' : ''}`,
+      rowButton(q.done ? 'Open again' : 'Mark as done', q.body.slice(0, 40), async () => { if (await send({ do: 'done', request: q.id, on: !q.done })) say(q.done ? 'Opened again.' : 'Marked as done. The client can see that.'); }))));
+  }
+
+  const win = $('[data-win]');
+  win.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const w = win.elements;
+    if (!await send({ do: 'win', name: w.name.value, about: w.about.value, body: w.body.value, allowed: w.allowed.checked })) return;
+    win.reset();
+    say('It is on the home page now.');
+  });
+  function drawWins(wins) {
+    $('[data-no-wins]').hidden = wins.length > 0;
+    $('[data-wins]').replaceChildren(...wins.map((w) => row(`${w.name}${w.about ? `, ${w.about}` : ''}`, w.body,
+      rowButton('Take off the website', w.name, async () => { if (confirm(`Take ${w.name} off the website? You would have to type it again.`) && await send({ do: 'win-delete', win: w.id })) say(`${w.name} is off the website.`); }))));
+  }
+
   $('[data-tabs]').addEventListener('change', (e) => document.querySelectorAll('[data-tab]').forEach((x) => { x.hidden = x.dataset.tab !== e.target.value; }));
 
   function draw(clients) {
@@ -159,6 +235,16 @@
       $('[data-name]', box).textContent = c.name;
       $('[data-state]', box).textContent = `${c.login} · ${!c.active ? 'Login is off' : c.reports[0] ? `Latest report: ${monthName(c.reports[0].month)}` : c.last ? `Daily visits up to ${pretty(c.last)}` : 'No report yet'}`;
       reportForm(box, c);
+      const mail = $('[data-mail]', box), address = mail.elements.email, mailButton = $('[data-mail-send]', mail), newest = c.reports[0];
+      address.value = c.email;
+      const label = () => { mailButton.textContent = newest && address.value && address.value.trim() === c.email ? `Mail the client: ${monthName(newest.month)} is ready` : 'Save email'; };
+      address.addEventListener('input', label);
+      label();
+      mail.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (mailButton.textContent === 'Save email') { if (await send({ do: 'email', login: c.login, email: address.value })) say(`Email saved for ${c.name}.`); return; }
+        if (confirm(`Send a mail to ${c.email}?`) && await send({ do: 'mail', login: c.login, month: newest.month })) say(`The mail to ${c.email} is on its way.`);
+      });
       const next = c.last ? new Date(Date.parse(c.last) + DAY).toISOString().slice(0, 10) : today();
       f.day.max = today();
       f.day.value = next > today() ? today() : next; // the day after the latest one

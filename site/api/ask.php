@@ -184,6 +184,13 @@ function say(string $lang, string $system, string $user, ?string $facts = null):
     return null;
 }
 
+/* The words in a recording, or "" when nobody spoke: for silence the speech model makes up things like "Thank you." */
+function heard(?array $r): string {
+    $text = trim((string) ($r['text'] ?? ''));
+    $quiet = array_filter($r['segments'] ?? [], fn($s) => ($s['no_speech_prob'] ?? 0) > 0.6);
+    return !preg_match('/[\p{L}\p{N}]/u', $text) || $quiet && count($quiet) === count($r['segments']) ? '' : $text;
+}
+
 if (defined('ASK_TEST')) return; // tools/test_check.php loads the functions only
 
 json_headers();
@@ -201,9 +208,9 @@ if (isset($_FILES['audio'])) {
     if (!allow_visitor('speech', 20, 100, DAY)) reply(200, ['fallback' => true]);
     $r = groq('/audio/transcriptions', [
         'file' => new CURLFile($a['tmp_name'], $type, 'speech.' . $types[$type]),
-        'model' => SPEECH_MODEL, 'language' => $lang, 'response_format' => 'json', 'temperature' => '0',
+        'model' => SPEECH_MODEL, 'language' => $lang, 'response_format' => 'verbose_json', 'temperature' => '0',
     ], 15); // PHP deletes the recording when this request ends
-    $text = trim((string) ($r['text'] ?? ''));
+    $text = heard($r);
     reply(200, $text !== '' ? ['text' => mb_substr($text, 0, 500)] : ['fallback' => true]);
 }
 

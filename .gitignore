@@ -4,6 +4,7 @@ __pycache__/
 /vanathar-walkthrough.mp4
 /tools/video-src/
 /groq.key
+/google.key
 /admin.key
 # Client database: real data, never in the repository
 /vanathar.db*

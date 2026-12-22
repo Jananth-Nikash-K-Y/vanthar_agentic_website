@@ -17,7 +17,8 @@ One SQLite file, `vanathar.db`. There is no database server, framework or packag
 |---|---|
 | `site/api/db.php` | Tables and queries |
 | `site/api/client.php` | Login, logout, and the client's own numbers, monthly reports and PDFs |
-| `site/api/admin.php` | The admin page's jobs: clients, passwords, numbers, monthly reports and blog posts |
+| `site/api/admin.php` | The admin page's jobs: clients, passwords, numbers, monthly reports, blog posts, client messages, achievements and report mails |
+| `site/api/wins.php` | The achievements everyone may see on the home page |
 | `site/blog.php` | The public blog: `blog.html` with the posts added |
 | `tools/client.php` | The same jobs in a terminal. Never uploaded into `public_html` |
 
@@ -32,6 +33,7 @@ One SQLite file, `vanathar.db`. There is no database server, framework or packag
 | `name` | Name shown on the report |
 | `pass_hash` | From `password_hash()`. Never the password itself |
 | `active` | 1 = can log in, 0 = switched off |
+| `email` | Where the "your report is ready" mail goes. Empty = no mail. Added to older databases by itself |
 
 **visits**: one row for each client and day
 
@@ -53,9 +55,15 @@ One SQLite file, `vanathar.db`. There is no database server, framework or packag
 | `views`, `engagement`, `visits`, `followers`, `enquiries`, `spend` | Whole numbers. Empty (`NULL`) means "not typed" and is never shown as 0 |
 | `next` | What we'll do next, in one line |
 
+**pages**: the full report as pictures (`id`, `report_id`, `place`, `width`, `height`). `place` is the place's name; pages of a renamed place are shown at the end of the report.
+
+**requests**: what clients send from their report page (`id`, `client_id`, `kind`, `body`, `day`, `done`). `kind` is one of `ASKS` in `db.php`. Up to 10 a day for each client.
+
+**wins**: clients shown on the home page (`id`, `name`, `about`, `body`). Public. Only added when the client said yes.
+
 **posts**: the blog, the same for everyone (`id`, `slug`, `title`, `body`, `day`). A post with a later `day` stays hidden until then.
 
-Files are kept in `vanathar-files/`, next to `vanathar.db`: `r<report id>.pdf` for report PDFs and `p<post id>.jpg` for blog photos. Only PHP hands them out: a PDF only to its own client.
+Files are kept in `vanathar-files/`, next to `vanathar.db`: `r<report id>.pdf` for report PDFs, `g<page id>.jpg` for report pages and `p<post id>.jpg` for blog photos. Only PHP hands them out: PDFs and report pages only to their own client.
 
 ## Admin page
 
@@ -92,5 +100,5 @@ Tests, which use a temporary database: `php tools/test_check.php`
 ## Not built yet
 
 - Automatic numbers from each client's website. For now they are typed on the admin page or come from a CSV file.
-- Monthly report by mail.
+- Report mails that go out by themselves. The owner sends each one with a button on the admin page.
 - "Most visited pages" and "Where visitors came from" for real clients. The report hides them.

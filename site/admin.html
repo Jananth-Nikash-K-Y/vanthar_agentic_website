@@ -12,11 +12,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=24">
-  <link rel="stylesheet" href="css/base.css?v=24">
-  <link rel="stylesheet" href="css/sections.css?v=24">
-  <link rel="stylesheet" href="css/report.css?v=24">
-  <script src="js/admin.js?v=24" defer></script>
+  <link rel="stylesheet" href="css/tokens.css?v=25">
+  <link rel="stylesheet" href="css/base.css?v=25">
+  <link rel="stylesheet" href="css/sections.css?v=25">
+  <link rel="stylesheet" href="css/report.css?v=25">
+  <script src="js/admin.js?v=25" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +50,8 @@
           <legend class="visually-hidden">What do you want to do?</legend>
           <label class="chip"><input type="radio" name="tab" value="clients" checked><span>Clients and reports</span></label>
           <label class="chip"><input type="radio" name="tab" value="blog"><span>Blog</span></label>
+          <label class="chip"><input type="radio" name="tab" value="requests"><span>Client messages <b data-open-count></b></span></label>
+          <label class="chip"><input type="radio" name="tab" value="wins"><span>Achievements</span></label>
         </fieldset>
       </form>
       <div class="form" data-tab="clients">
@@ -97,6 +99,31 @@
           <ul class="admin__posts" role="list" data-posts></ul>
         </section>
       </div>
+      <section class="panel" data-tab="requests" aria-labelledby="requests-title" hidden>
+        <h2 id="requests-title">What clients sent you</h2>
+        <p class="hint" data-no-requests>No messages yet.</p>
+        <ul class="admin__posts" role="list" data-requests></ul>
+      </section>
+      <div class="form" data-tab="wins" hidden>
+        <form class="panel form" data-win action="#" method="post">
+          <h2>Show a client on the website</h2>
+          <div class="admin__row">
+            <label>Client's name<input name="name" maxlength="80" autocomplete="off" required></label>
+            <label>Who they are (optional)<input name="about" maxlength="80" placeholder="School in Erode" autocomplete="off"></label>
+          </div>
+          <div class="field">
+            <label for="win-body">What you achieved together</label>
+            <textarea id="win-body" name="body" rows="3" maxlength="400" required></textarea>
+          </div>
+          <label class="admin__check"><input name="allowed" type="checkbox" required> <span>This is true, and the client said yes to showing it.</span></label>
+          <button class="btn btn--primary" type="submit">Show on the website</button>
+        </form>
+        <section class="panel" aria-labelledby="wins-title">
+          <h2 id="wins-title">On the website now</h2>
+          <p class="hint" data-no-wins>Nothing yet. The home page shows this part after you add the first one.</p>
+          <ul class="admin__posts" role="list" data-wins></ul>
+        </section>
+      </div>
     </div>
   </main>
   <template data-client>
@@ -114,6 +141,11 @@
           <button class="btn btn--primary" type="submit">Save and show to client</button>
           <button class="btn btn--secondary" type="button" data-delete-report hidden>Delete this month</button>
         </div>
+      </form>
+      <form class="form" data-mail action="#" method="post">
+        <div class="admin__row"><label>Client's email<input name="email" type="email" maxlength="200" autocomplete="off"></label></div>
+        <p class="hint">The mail says the report is ready and links to the login page. It holds no numbers and no password.</p>
+        <button class="btn btn--secondary" type="submit" data-mail-send>Save email</button>
       </form>
       <details>
       <summary>Daily website visits</summary>
@@ -163,6 +195,8 @@
         <label>Ad spend (₹)<input name="spend" type="number" inputmode="numeric" min="0" max="9999999999"></label>
       </div>
       <div class="admin__row"><label>What we'll do next (optional)<input name="next" maxlength="300" autocomplete="off"></label></div>
+      <div class="admin__row"><label>Full report pages for this place, as pictures (optional)<input type="file" accept="image/*" multiple data-pages></label></div>
+      <ul class="admin__pages" role="list" data-saved-pages></ul>
       <button class="btn btn--secondary" type="button" data-remove>Remove this place</button>
     </fieldset>
   </template>

@@ -252,6 +252,7 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .mic { display: grid; place-content: center; justify-items: center; gap: var(--space-1); min-width: 5rem; padding: var(--space-2); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius-m); color: var(--ink); font-weight: 600; font-size: 0.9rem; }
 .mic[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--forest-deep); }
 .mic[disabled] { opacity: 0.55; }
+.mic[aria-pressed="true"] { box-shadow: 0 0 0 calc(2px + var(--loud, 0) * 14px) rgb(231 197 139 / 0.55); transition: box-shadow 80ms linear; } /* the ring grows with the voice (js/ai.js) */
 .planner__form > .error { color: var(--error); font-weight: 600; }
 .planner__form > .error:empty, [data-log]:empty, .own-words .hint:empty { display: none; }
 [data-plan] .btn-row { margin-top: var(--space-2); }
@@ -272,6 +273,16 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
 .planner__log .health__row .visually-hidden { display: inline; }
 .planner__log > li::after { content: none !important; }
 .planner__log > li:has(.health__list):not([data-done])::before { content: "›"; }
+/* Google's test */
+.google { margin-top: var(--space-6); }
+.google__scores { display: grid; gap: var(--space-5); margin-top: var(--space-4); padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.google__scores li { --level: var(--ink-green); display: grid; gap: var(--space-1); }
+.google__scores [data-level="fair"] { --level: var(--sun); }
+.google__scores [data-level="low"] { --level: var(--error); }
+.google__scores strong { font-size: 1.3rem; }
+.google__scores i { height: 6px; border-radius: 3px; background: linear-gradient(var(--level), var(--level)) 0 0 / var(--score) 100% no-repeat, var(--line-strong); }
+.google__scores span:last-child { color: var(--level); font-size: var(--text-sm); }
+.google .health__say { margin-block: var(--space-4) 0; }
 .health__say { margin-bottom: var(--space-6); font-size: var(--text-lg); line-height: 1.6; }
 .health__title { font-size: var(--text-lg); }
 .health__title + .planner__steps { margin-top: var(--space-4); }
@@ -347,18 +358,34 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 .story__logo { width: min(300px, 78%); margin-inline: auto; filter: drop-shadow(0 0 44px rgb(231 197 139 / 0.28)); } /* a warm glow lifts it off the night */
+.story--long { align-items: start; }
+.story__words > * + * { margin-top: var(--space-4); }
+.story__words h3 { margin-top: var(--space-6); }
+.story__words .lead + p { margin-top: var(--space-5); }
+@media (min-width: 48em) { .story--long .story__logo { position: sticky; top: 14vh; } }
 .story dl { display: grid; gap: var(--space-4); margin-block: var(--space-5); }
 .story dt { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; }
 .story dd { margin: 0; color: var(--ink-muted); }
+
+/* ---------- Who you'll work with, and our clients ---------- */
+.people { padding: 0; list-style: none; display: grid; gap: var(--space-7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.people > * { padding-top: var(--space-4); border-top: 1px solid var(--line-strong); }
+.people h3 { font-size: 1.6rem; }
+.people__role { margin-bottom: var(--space-4); color: var(--sand); font-weight: 600; }
+.people p { overflow-wrap: anywhere; }
 
 /* ---------- Where we work ---------- */
 .places { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); }
 .places p { font-size: var(--text-lg); color: var(--sand-light); }
 
-/* ---------- How people find a place today ---------- */
-.today { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-.today h3 { font-size: var(--text-h3); }
-.today .btn { margin-top: var(--space-4); }
+/* ---------- How we use AI ---------- */
+.ai { background: radial-gradient(60rem 30rem at 20% 0%, rgb(47 107 53 / 0.55), transparent 70%), radial-gradient(50rem 28rem at 90% 100%, rgb(204 108 0 / 0.28), transparent 70%), var(--night-raised); border-block: 1px solid var(--line); }
+.ai__cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.ai__card { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: var(--space-3); padding: var(--space-6); background: rgb(18 16 12 / 0.72); border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
+.ai__card svg { box-sizing: content-box; padding: var(--space-3); border-radius: 50%; background: var(--forest); color: var(--on-film); box-shadow: 0 0 36px rgb(108 180 24 / 0.45); }
+.ai__card h3 { font-size: var(--text-h3); }
+.ai__card p { color: var(--ink-muted); }
+.ai__card .btn { margin-top: var(--space-3); }
 
 /* ---------- What happens when people can't find you: fact, source, our fix ---------- */
 .struggles { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
@@ -377,6 +404,13 @@ html:not(.js) :is(#planner, #health) { display: none; } /* it needs JavaScript; 
   .struggle__source { grid-area: source; }
   .struggle__fix { grid-area: fix; align-self: center; }
 }
+/* One at a time (js/slides.js): all share one spot, so the page never jumps */
+.struggles.is-slides { display: grid; }
+.is-slides .struggle { grid-area: 1 / 1; align-content: start; visibility: hidden; opacity: 0; transform: translateY(14px); transition: opacity 0.6s, transform 0.6s, visibility 0.6s; }
+.is-slides .struggle.is-on { visibility: visible; opacity: 1; transform: none; }
+.slides__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-5); }
+.slides__bar p { min-width: 4.5rem; text-align: center; }
+.slides__pause { min-width: 6rem; }
 
 /* ---------- Questions about the website check (js/health.js) ---------- */
 .chip-btn { min-height: 44px; padding: var(--space-2) var(--space-4); background: transparent; border: 1px solid var(--line-strong); border-radius: 22px; font-size: 0.95rem; text-align: left; transition: background-color var(--dur-fast), color var(--dur-fast); }

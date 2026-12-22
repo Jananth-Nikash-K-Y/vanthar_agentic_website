@@ -45,6 +45,40 @@
     ask.hidden = false;
   }
 
+  /* Google's own test (api/lighthouse.php). Slow, so the quick check shows first. Without a key none of this shows. */
+  const google = fetch('api/lighthouse.php').then((r) => r.json()).then((d) => !!d.on).catch(() => false);
+  const NAMES = { speed: 'Speed on a phone', search: 'Ready for Google search', easy: 'Easy for everyone to use', safe: 'Safe and up to date' };
+  google.then((on) => { if (on) document.getElementById('health-hint').textContent = 'We don\'t save it. Google tests it for us.'; });
+
+  async function lighthouse(url) {
+    const mine = report;
+    if (!await google || mine !== report) return;
+    const part = el('div', '', 'google'), wait = el('p', 'Google is testing it on a phone. This can take a minute.');
+    wait.setAttribute('role', 'status');
+    part.append(el('h3', 'Google\'s test', 'health__title'), wait);
+    result.querySelector('.health__all').before(part);
+    const g = await fetch('api/lighthouse.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), signal: AbortSignal.timeout(80000) }).then((r) => r.json()).catch(() => ({}));
+    if (mine !== report) return;
+    if (!g.scores) { wait.textContent = 'Google couldn\'t finish its test. The check above still counts.'; return; }
+    const list = el('ul', '', 'google__scores');
+    list.setAttribute('role', 'list');
+    for (const [key, name] of Object.entries(NAMES)) {
+      const n = g.scores[key], li = el('li'), track = el('i'), word = n >= 90 ? 'Good' : n >= 50 ? 'Could be better' : 'Needs work';
+      track.style.setProperty('--score', `${n}%`);
+      li.dataset.level = n >= 90 ? 'good' : n >= 50 ? 'fair' : 'low';
+      li.append(el('span', name), el('strong', `${n} out of 100`), track, el('span', word));
+      list.append(li);
+      report.checks.push({ ok: n >= 90, text: `Google's test, ${name}: ${n} out of 100` });
+    }
+    if (g.shows) report.checks.push({ ok: g.shows <= 2.5, text: `The main part of the page shows after ${g.shows} seconds on a phone` });
+    for (const x of g.fix) report.checks.push({ ok: false, text: `Google suggests: ${x}` });
+    wait.textContent = g.shows ? `On a phone, the main part shows after ${g.shows} seconds. Under 2.5 is good.` : '';
+    part.append(list);
+    if (!await window.vanaAI.ready) return;
+    const { answer: text } = await about('What do the scores from Google\'s test mean for my visitors, and what should I fix first?');
+    if (text && mine === report) list.before(el('p', text, 'health__say'));
+  }
+
   window.vanaAI.ready.then((on) => on && window.vanaAI.mic(ask));
   const own = ask.elements.question, send = ask.querySelector('[type="submit"]');
   for (const q of ['What should I do first?', 'Can I fix this myself?', 'How does this help my business?']) {
@@ -66,7 +100,7 @@
     answer.replaceChildren(el('h3', question), el('p', text || t('We can\'t answer that here right now. Please ask us on WhatsApp.')));
   });
 
-  function show({ site, checks, page }) {
+  function show({ site, scheme, checks, page }, url) {
     report = { site, page, checks: checks.map((c) => ({ ok: c.ok, text: c.text })) };
     const judged = checks.filter((c) => c.ok !== null);
     const fixes = checks.filter((c) => c.ok === false).sort((a, b) => b.weight - a.weight);
@@ -114,6 +148,7 @@
     result.replaceChildren(...parts);
     box.dataset.state = 'done';
     explain();
+    lighthouse(`${scheme}://${url.replace(/^https?:\/\//i, '')}`);
     status.textContent = `${site}: ${t(`${judged.filter((c) => c.ok).length} of ${judged.length} good`)}`;
   }
 
@@ -141,7 +176,7 @@
         signal: AbortSignal.timeout(40000),
       });
       const data = await res.json();
-      if (res.ok) show(data);
+      if (res.ok) show(data, url);
       else fail(data.error);
     } catch {
       fail('The check isn\'t available right now. Please try again in a moment.');
