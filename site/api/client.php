@@ -39,7 +39,7 @@ try {
     }
     if (is_string($in['question'] ?? null)) {
         if (!allow_visitor('question', 30, 500, 86400)) reply(429, ['error' => 'That\'s many questions for one day. Please ask us on WhatsApp.']);
-        require __DIR__ . '/reading.php';
+        require_once __DIR__ . '/reading.php';
         reply(200, answer_client($id, $in['question']));
     }
     reply(400, ['error' => 'Unknown action.']);

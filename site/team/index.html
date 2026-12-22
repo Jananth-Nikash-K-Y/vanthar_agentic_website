@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Team area · VanaThar Digital</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../favicon-32.png" type="image/png">
+  <link rel="stylesheet" href="team.css?v=1">
+  <script src="team.js?v=1" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <form class="login" data-login hidden>
+    <h1>Team area</h1>
+    <p class="muted">For the VanaThar Digital team. <a href="../login">Clients log in here</a></p>
+    <label>Login name or email <input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <button class="main">Log in</button>
+    <p class="note" role="alert" data-login-note></p>
+    <a href="../reset">Forgot your password?</a>
+  </form>
+  <div class="app" data-app hidden>
+    <header class="side">
+      <p class="brand">VanaThar <span>Team</span></p>
+      <nav aria-label="Team area">
+        <a href="#/">Today</a>
+        <a href="#/clients">Clients</a>
+        <a href="#/website">Website</a>
+        <a href="#/log">Change log</a>
+        <a href="#/people" data-admin>People</a>
+        <a href="#/settings" data-admin>Settings</a>
+      </nav>
+      <div class="me"><span data-me></span><a href="#/me">My password</a><button data-logout>Log out</button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <p class="toast" role="status" data-toast></p>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

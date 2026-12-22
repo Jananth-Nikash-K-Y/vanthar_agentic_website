@@ -81,7 +81,7 @@ function ai_wait(?int $new = null): int {
 function json_shape(string $name, array $properties): array {
     return ['response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => $name, 'strict' => true, 'schema' => shape($properties)]]];
 }
-function shape(array $properties): array { return ['type' => 'object', 'additionalProperties' => false, 'required' => array_keys($properties), 'properties' => $properties]; }
+function shape(array $properties): array { return ['type' => 'object', 'additionalProperties' => false, 'required' => array_keys($properties), 'properties' => (object) $properties]; }
 
 /* An answer about a client's report, kept so the same question isn't sent twice. */
 function kept(string $key, ?int $client, callable $make): mixed {
@@ -108,9 +108,9 @@ function hide_private(string $s): string {
     return preg_replace([
         '/[\w.+-]+@[\w-]+(?:\.[\w-]+)*/u',                           // email, UPI
         '/\b[A-Z]{5}\d{4}[A-Z]\b/',                                 // PAN
-        '/(?<![\d,.])(?:\d{4}[ -]){3}\d{1,7}(?![\d,])|(?<![\d,.])\d{15,19}(?![\d,.])/', // cards
-        '/(?<![\d,.])\d{4}[ -]\d{4}[ -]\d{4}(?![\d,])/',           // Aadhaar
-        '/(?<![\d,.])(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![\d,.]\d|\d)/', // Indian mobile
+        '/(?<![\d,.])(?:\d{4}[ -]){3}\d{1,7}(?!,?\d)|(?<![\d,.])\d{15,19}(?![,.]?\d)/', // cards
+        '/(?<![\d,.])\d{4}[ -]\d{4}[ -]\d{4}(?!,?\d)/',           // Aadhaar
+        '/(?<![\d,.])(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![,.]?\d)/', // Indian mobile
         '/(?<!\d)\+\d{1,3}[ -]?\d{3,5}[ -]?\d{3,5}(?:[ -]?\d{2,5})?(?!\d)/', // other countries
     ], ['[email]', '[id]', '[card]', '[id]', '[phone]', '[phone]'], $s) ?? '';
 }

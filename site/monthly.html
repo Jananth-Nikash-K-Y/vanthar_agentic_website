@@ -51,6 +51,22 @@
       <a class="btn btn--secondary" href="https://wa.me/919629866755" target="_blank" rel="noopener">Ask us about this report</a>
     </div>
     </div>
+    <section class="panel admin" aria-labelledby="question-title" data-questions>
+      <h2 id="question-title">Ask about your reports</h2>
+      <form class="form" data-question action="#" method="post">
+        <div class="chips">
+          <button class="chip-btn" type="button" data-example>How many enquiries did we get?</button>
+          <button class="chip-btn" type="button" data-example>How much did we spend on ads?</button>
+          <button class="chip-btn" type="button" data-example>What will you do next?</button>
+        </div>
+        <div class="field">
+          <label for="question">Your question</label>
+          <input id="question" name="question" type="text" maxlength="300" autocomplete="off" required>
+        </div>
+        <button class="btn btn--primary" type="submit">Ask</button>
+      </form>
+      <div class="ask__answer" role="status" data-reply hidden></div>
+    </section>
     <section class="panel admin" aria-labelledby="ask-title">
       <h2 id="ask-title">Tell us what you need</h2>
       <form class="form" data-ask action="#" method="post">

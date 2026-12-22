@@ -302,6 +302,86 @@ ok(str_contains((string) $sub('client_list();'), 'PDOException') && trim((string
 $sub($drop);
 unlink("$old/config.php"); unlink("$old/vanathar.db"); rmdir("$old/vanathar-files"); rmdir($old);
 echo "$n checks passed with people, reset, change log and backup\n";
-//READING//
+
+/* Reading reports. Every sample is a dummy. */
+foreach (['1,00,000' => 100000, '1.2K' => 1200, '₹3.5 lakh' => 350000, 'Rs. 45,000/-' => 45000, '2 crore' => 20000000, '32876' => 32876, '4.5%' => 4.5, '0' => 0] as $t => $want) ok((float) (read_number((string) $t)['value'] ?? -1) === (float) $want, "number $t");
+foreach (['12/10/2026', '98765-43210', 'Q3', '1.2.3', 'abc', '', '10-15', '5th'] as $t) ok(read_number($t) === null, "not a number: $t");
+ok(hide_private('Call +91 98765 43210 or 9876543210, a.b@c.co.in, asha@okbank, ABCDE1234F, 1234 5678 9012, card 4111 1111 1111 1111. Views 1,00,000 and 9876 likes, spend 45000') === 'Call [phone] or [phone], [email], [email], [id], [id], card [card]. Views 1,00,000 and 9876 likes, spend 45000', 'private details out, numbers stay: ' . hide_private('Call +91 98765 43210 or 9876543210, a.b@c.co.in, asha@okbank, ABCDE1234F, 1234 5678 9012, card 4111 1111 1111 1111. Views 1,00,000 and 9876 likes, spend 45000'));
+$as('boss');
+$reader = (int) new_client('reader', 'Hill Group', 'school')['client'];
+$read = function (string $month, array $pages, string $type = 'pdf') use ($reader): array {
+    $id = start_report($reader, $month, true);
+    new_file($id, $type, 'dummy.pdf');
+    keep_text($id, array_combine(range(1, count($pages)), $pages));
+    $out = [];
+    foreach (report_places($id, all: true) as $p) foreach ($p['numbers'] as $m) $out[$p['name']][$m['name']] = $m['value'] . ($m['state'] === 'review' ? '?' : '') . '@' . $m['page'];
+    return [$out, $id];
+};
+$same = function (array $got, array $want, string $what) { ksort($got); ksort($want); foreach ([&$got, &$want] as &$x) foreach ($x as &$y) ksort($y); unset($x, $y); if ($got !== $want) fwrite(STDERR, json_encode($got, JSON_UNESCAPED_UNICODE) . "\n"); ok($got === $want, $what); };
+[$got, $lines] = $read('2026-05', ["Monthly Report May 2026\nViews: 32,876\nLikes & comments - 394\nTotal leads 45 (+12%)\nAmount spent: ₹12,500\nFollowers 2.1K\nEnquiries grew 12%\nCall 98765 43210\nNext steps: Post three classroom videos"]);
+$same($got, ['Hill Group' => ['views' => '32876@1', 'engagement' => '394@1', 'enquiries' => '45@1', 'spend' => '12500@1', 'followers' => '2100@1']], 'names and numbers on lines');
+ok(report_places($lines)[0]['next'] === 'Post three classroom videos' && !str_contains(json_encode(report_detail($lines)['text']), '98765'), 'next step found, phone number not kept');
+$same($read('2026-05', ["Results\n32,876\t394\t45\nViews\tEngagement\tLeads", "Views\n1,200"])[0], ['Hill Group' => ['views' => '32876?@1', 'engagement' => '394@1', 'enquiries' => '45@1']], 'numbers above names; a second different value needs a check');
+$same($read('2026-05', ["Results\n10\t20\nViews\tLeads\n30\t40\nFollowers\tEngagement"])[0], ['Hill Group' => ['views' => '10@1', 'enquiries' => '20@1', 'followers' => '30@1', 'engagement' => '40@1']], 'two rows of numbers above their names');
+$same($read('2026-05', ["Overview\nSchool\tViews\tEnquiries\tAd spend\nGreen School\t1,20,000\t45\t₹20,000\nHill Play School\t8,000\t5\t₹2,000\nTotal\t1,28,000\t50\t₹22,000"])[0], ['Green School' => ['views' => '120000@1', 'enquiries' => '45@1', 'spend' => '20000@1'], 'Hill Play School' => ['views' => '8000@1', 'enquiries' => '5@1', 'spend' => '2000@1']], 'a table with a row for each place, without the total');
+$same($read('2026-05', ["Metric\tLast month\tThis month\nViews\t900\t1,000\nLeads\t4\t6"])[0], ['Hill Group' => ['views' => '1000@1', 'enquiries' => '6@1']], 'this month is taken, not last month');
+$same($read('2026-05', ["Views\t900\t1,000"])[0], ['Hill Group' => ['views' => '900?@1']], 'two numbers without a hint need a check');
+$same($read('2026-05', ["Monthly summary\nViews: 3,000", "Green School\nViews: 1,000\nLeads: 5", "Hill Clinic\nViews: 2,000\nLeads: 7"])[0], ['Green School' => ['views' => '1000@2', 'enquiries' => '5@2'], 'Hill Clinic' => ['views' => '2000@3', 'enquiries' => '7@3']], 'a page for each place');
+$same($read('2026-05', ["Story\nWe received 45 new enquiries from 1,200 views."])[0], ['Hill Group' => ['enquiries' => '45?@1', 'views' => '1200?@1']], 'numbers in a sentence need a check');
+$same($read('2026-05', ["Date 12/10/2026\nPhone 98765 43210\nViews up 20%\nRoom 45"])[0], [], 'dates, phones and changes are not results');
+ok(report_row($read('2026-05', ['', '', ''])[1])['state'] === 'review', 'a report made of pictures goes straight to a person');
+$no(fn() => $read('2026-05', array_fill(0, 16, 'x')), 'more than 15 pages');
+[$got, $id] = $read('2026-05', ["Views: 1,000\nWalk ins: 12\nLeads: 6"]);
+$metric = fn(int $id, string $n) => run('SELECT m.* FROM metrics m JOIN places p ON p.id = m.place_id WHERE p.report_id = ? AND m.name = ?', [$id, $n])->fetch();
+add_metric(run('SELECT id FROM places WHERE report_id = ?', [$id])->fetchColumn(), 'Walk ins', '12');
+publish($id, true);
+[$got, $id] = $read('2026-06', ["Views: 50,000\nWalk ins: 14\nLeads: 7"]);
+$same($got, ['Hill Group' => ['views' => '50000?@1', 'Walk ins' => '14@1', 'enquiries' => '7@1']], 'a name used before is known; a big jump needs a check');
+$no(fn() => publish($id, true), 'not published while something needs a check');
+set_metric($metric($id, 'views')['id'], '5,000');
+ok($metric($id, 'views')['state'] === 'corrected' && (float) $metric($id, 'views')['read_value'] === 50000.0, 'a correction keeps what was read');
+publish($id, true);
+ok(published_months($reader) === ['2026-06', '2026-05'] && published_months(client_id('one')) === [], 'published for its client only');
+rename_metric($metric($id, 'Walk ins')['id'], 'Campus visits');
+$same($read('2026-07', ["Walk ins: 20"])[0], ['Hill Group' => ['Campus visits' => '20@1']], 'a new name is remembered');
+foreach (['-5', 'x', '1e5', '1.234', '99999999999999'] as $bad) $no(fn() => set_metric($metric($id, 'views')['id'], $bad), "bad value $bad");
+choose_metrics($reader, ['enquiries']);
+ok(array_column(published_report($reader, '2026-06')['now']['places'][0]['numbers'], 'name') === ['enquiries'], 'a client sees only the chosen numbers');
+choose_metrics($reader, []);
+ok(str_contains(answer_client($reader, 'How many leads did we get?')['answer'], 'June 2026, Hill Group: 7') && answer_client($reader, 'What about parking zebra?')['from'] === [], 'answers without the AI');
+$no(fn() => answer_client(client_id('two'), 'How many leads?'), 'no reports, no answers');
+
+/* What the AI says is checked against the page. */
+$r = report_row($read('2026-08', ["Hill Group\nReach was 5,500 people\nLeads: 9"])[1]);
+$page = [1 => "Hill Group\nReach was 5,500 people\nLeads: 9"];
+$say = fn(array $x) => $x + ['place' => 'Hill Group', 'kind' => 'school', 'page' => 1, 'words' => 'Reach was 5,500 people', 'name' => 'Reach', 'number' => '5,500'];
+keep_ai($r, ['numbers' => [$say([]), $say(['number' => '7,000', 'name' => 'Views']), $say(['page' => 9, 'name' => 'Saves']), $say(['name' => 'Shares', 'words' => 'Shares were 5,500 high']), $say(['name' => 'Leads', 'number' => '9', 'words' => 'Leads: 9']), ['number' => 5], 'x', $say(['place' => 'Other Clinic', 'name' => 'Likes', 'number' => '9', 'words' => 'Leads: 9'])],
+    'points' => [['text' => 'Reach was 5,500 people.', 'page' => 1], ['text' => 'Reach grew by 900.', 'page' => 1]], 'next' => [['place' => 'Hill Group', 'text' => 'More videos']]], $page);
+$d = report_detail($r['id']);
+$by = array_column($d['places'][0]['numbers'], null, 'name');
+ok(array_keys($by) === ['enquiries', 'Reach', 'Shares'] && $by['Reach']['state'] === 'review' && $by['Shares']['state'] === 'review' && $by['enquiries']['state'] === 'ok', 'made-up numbers are dropped, new names need a check');
+ok($d['summary'] === 'Reach was 5,500 people.' && $d['places'][0]['next'] === 'More videos' && $d['places'][1]['name'] === 'Other Clinic' && $d['places'][1]['numbers'][0]['state'] === 'review', 'made-up sentences are dropped, an unknown place needs a check');
+
+/* Word files. */
+$docx = function (string $body, array $more = []) use ($dir): string { $f = "$dir-t.docx"; @unlink($f); $z = new ZipArchive(); $z->open($f, ZipArchive::CREATE); $z->addFromString('word/document.xml', $body); foreach ($more as $k => $v) $z->addFromString($k, $v); $z->close(); return $f; };
+$w = fn(string $inner) => '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' . $inner . '</w:body></w:document>';
+$para = fn(string $t, string $style = '') => '<w:p>' . ($style ? "<w:pPr><w:pStyle w:val=\"$style\"/></w:pPr>" : '') . "<w:r><w:t>$t</w:t></w:r></w:p>";
+$cell = fn(string $t) => "<w:tc>" . $para($t) . '</w:tc>';
+$f = $docx($w($para('Report', 'Title') . $para('Hello') . $para('Green School', 'Heading1') . '<w:tbl><w:tr>' . $cell('Views') . $cell('1,200') . '</w:tr></w:tbl>'));
+ok(docx_pages($f) === [1 => "Report\nHello\n", 2 => "Green School\nViews\t1,200\n"], 'Word file: headings and tables');
+foreach ([$docx($w(''), ['word/vbaProject.bin' => 'x']), $docx('<!DOCTYPE x [<!ENTITY a "b">]>' . $w('')), $docx('')] as $bad) { $no(fn() => docx_xml($docx($w(''), ['word/vbaProject.bin' => 'x'])), 'a macro is refused'); }
+$no(fn() => docx_xml($docx('<!DOCTYPE x [<!ENTITY a SYSTEM "file:///etc/passwd">]>' . $w($para('&amp;a;')))), 'outside entities are refused');
+file_put_contents("$dir-t.docx", 'PK' . str_repeat('x', 50));
+$no(fn() => docx_xml("$dir-t.docx"), 'a broken Word file');
+unlink("$dir-t.docx");
+$id = start_report($reader, '2026-09', false);
+$no(fn() => start_report($reader, '2026-09', false), 'a month that is there needs a clear yes');
+$no(fn() => add_piece($id, 0, 'GIF89a', true), 'not a report file');
+$no(fn() => add_piece($id, 0, "PK\x03\x04junk", true), 'a zip that isn\'t a Word file');
+ok(!is_file(stored("r$id.part")) && !is_file(stored("r$id.docx")), 'a refused file is not kept');
+$no(fn() => add_piece($id, 0, '%PDF-' . str_repeat('x', MAX_FILE), true), 'a file over 10 MB');
+delete_report_id($id);
+ok(setting('ai_reports') === '' && !ai_reads_reports(), 'the AI reads no reports until an admin says so');
+echo "$n checks passed with reading\n";
 if (is_dir($dir)) rmdir($dir);
 echo "$n checks passed with the client database and report questions\n";
